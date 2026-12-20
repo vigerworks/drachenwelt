@@ -416,13 +416,13 @@ BT.end=async function(res){const w=this.w,o=this.o,pd=PL.d,dr=D();this.on=false;
  if(o.kind==='turnier')return turnierNext(res);if(o.kind==='daily')dailyDone(res);if(res==='win'&&o.onWin)o.onWin();await evolveCheck()};
 
 /* ================= Paket 11: Turnier und Tägliche Herausforderung ================= */
-function startTurnier(){const dr=D(),r=mulberry(Date.now()&0xffff),els=[...ELS].sort(()=>r()-.5).filter(e=>e!==dr.el).slice(0,4);BT.trn={i:0,els};closePan();turnierFight()}
+function startTurnier(){const dr=D(),r=mulberry(Date.now()&0xffff),els=[...ELS].sort(()=>r()-.5).filter(e=>e!==dr.el).slice(0,4);BT.trn={i:0,els};dr.hp=maxHp(dr);closePan();toast(dr.name+' ist für das Turnier voll geheilt');turnierFight()}
 function turnierFight(){const T=BT.trn,el=T.els[T.i],lvl=D().lvl+T.i,fin=T.i===3;toast('Turnier – Runde '+(T.i+1)+' von 4');BT.tr=T;BT.start({kind:'turnier',tr:T,foe:{name:(fin?'Champion ':'')+EL[el].n+'drache',el,lvl,hpMul:fin?1.3:1,look:null}})}
 function turnierNext(res){const T=BT.trn;if(res!=='win'){toast('Turnier vorbei – du bist in Runde '+(T.i+1)+' ausgeschieden');return}
  if(T.i<3){T.i++;const dr=D();dr.hp=Math.min(maxHp(),dr.hp+maxHp()*.3);setTimeout(turnierFight,900);return}
  SAVE.gold+=200;SAVE.stats.tourn++;ach('turnier');AU.fanfare();result('Turniersieger!','<p>'+esc(D().name)+' hat alle vier Gegner besiegt. +200 Gold und ewiger Ruhm.</p>',[{t:'Hurra!',cls:'pri'}]);hudUpdate(true);persist()}
 function dailyInfo(){const d=today(),h=hashStr(d+'drache'),el=ELS[h%8],rule=DAILY_RULES[(h>>>4)%DAILY_RULES.length];return{d,el,rule,lvl:D().lvl+2}}
-function startDaily(){const I=dailyInfo();if(SAVE.daily.last===I.d)return toast('Heute schon geschafft – morgen gibt es eine neue Herausforderung');closePan();CTX.rule=I.rule.id;
+function startDaily(){const I=dailyInfo();if(SAVE.daily.last===I.d)return toast('Heute schon geschafft – morgen gibt es eine neue Herausforderung');closePan();D().hp=maxHp();CTX.rule=I.rule.id;
  if(I.rule.id==='nacht')CTX.day=false;if(['gewitter','regen','sandsturm'].includes(I.rule.id))CTX.wx=I.rule.id;BT.start({kind:'daily',foe:{name:'Herausforderer '+EL[I.el].n,el:I.el,lvl:I.lvl}})}
 function dailyDone(res){const I=dailyInfo();CTX.rule=null;if(res!=='win'){toast('Die Herausforderung bleibt – versuch es noch einmal!');return}
  const y=new Date(Date.now()-864e5),yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');SAVE.daily.streak=SAVE.daily.last===yd?(SAVE.daily.streak||0)+1:1;SAVE.daily.last=I.d;SAVE.stats.days++;
@@ -582,7 +582,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  fpsT+=dt;fpsN++;if(fpsT>4){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(fps<24&&G.q>0&&G.mode==='explore'&&!G.paused){if(++slow>=2){slow=0;setQuality(G.q-1,true);toast('Grafik auf „'+QS[G.q].n+'“ gesenkt, damit es flüssig läuft')}}else slow=0}}
 
 /* ================= Test-Schnittstelle ================= */
-window.DW={VERSION,G,PL,W,BT,SD,WILD,LAIR,VPOS,QPOS,EL,MOVES,BAL,CTX,simulate,fighter,get save(){return SAVE},setQuality,gh,samp,showCard,panStall,panSkills,panQuests,panBook,panAch,panMap,panMore,toEdit,interact,
+window.DW={snapshot,VERSION,G,PL,W,BT,SD,WILD,LAIR,VPOS,QPOS,EL,MOVES,BAL,CTX,simulate,fighter,get save(){return SAVE},setQuality,gh,samp,showCard,panStall,panSkills,panQuests,panBook,panAch,panMap,panMore,toEdit,interact,
  battle(el='eis',lvl=1){const a=PL.yaw,s={key:'test'+Math.random(),ck:Math.floor(PL.pos.x/CH)+','+Math.floor(PL.pos.z/CH),el,lvl,alpha:false,x:PL.pos.x+Math.sin(a)*6,z:PL.pos.z+Math.cos(a)*6,seed:42};addWild(s);BT.start({w:WILD[WILD.length-1],kind:'wild'})},
  tp(x,z){PL.pos.set(x,0,z);manageChunks(x,z,true);PL.pos.y=Math.max(gh(x,z),WATER);updLairs()},setLevel(l){const dr=D();dr.lvl=l;dr.xp=0;dr.hp=maxHp();placePlayerDragon();hudUpdate(true)},setTod(t){G.tod=t},setWx(w){G.wx=w;CTX.wx=w},
  give(o){Object.assign(SAVE,o);hudUpdate(true)},addDragon(el,lvl){const n={id:SAVE.nextId++,name:EL[el].nm,el,lvl,xp:0,hp:null,sk:[0,0,0],look:null,shiny:0};n.hp=maxHp(n);SAVE.stall.push(n);return n}};

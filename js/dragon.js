@@ -35,6 +35,16 @@ export const ST=[null,
  {sc:1.22,hd:1,nk:1.1,eye:.85,leg:1.04,wg:1.22,horn:1.1,spk:1,sn:1.12,bk:.97,cr:.7,glow:1,aura:1,teeth:1.1,scar:1,tat:.45,str:1,brow:1.3},
  {sc:1.48,hd:.96,nk:1.18,eye:.72,leg:1.08,wg:1.48,horn:1.45,spk:1.3,sn:1.22,bk:.95,cr:1,glow:1.7,aura:2,teeth:1.3,scar:2,tat:1,str:1,brow:1.6}];
 const LA=-.18,FOOT=.06,ICE=C('#e4f7ff');
+// Körperbau je Element: Rumpflänge, Beinlängen, Vorderbeine (Bein, Ärmchen, keine), Körperneigung, Kopfform, Flügel
+export const PLAN={
+ feuer:{tz:1,lf:1,lb:1,fl:'leg',bp:0,hs:1,hw:1,rb:1,ws:1},
+ wasser:{tz:1.45,lf:.6,lb:.6,fl:'leg',bp:0,hs:1.15,hw:.9,rb:.82,ws:.7},
+ eis:{tz:.95,lf:1.35,lb:1.3,fl:'leg',bp:0,hs:1.12,hw:.9,rb:.85,ws:1},
+ sturm:{tz:.9,lf:0,lb:1.15,fl:'none',bp:-.2,hs:1.05,hw:.85,rb:.85,ws:1.15},
+ sand:{tz:.95,lf:.6,lb:.6,fl:'leg',bp:0,hs:.8,hw:1.25,rb:1.1,ws:1,frill:1},
+ blitz:{tz:.85,lf:.55,lb:1.45,fl:'arm',bp:-.35,hs:1.15,hw:.9,rb:.9,ws:1},
+ stein:{tz:1.05,lf:.78,lb:.78,fl:'leg',bp:0,hs:.85,hw:1.2,rb:1.1,ws:1,shell:1},
+ schatten:{tz:1.1,lf:1.15,lb:1.15,fl:'leg',bp:0,hs:1.2,hw:.85,rb:.85,ws:1.1,hunch:1}};
 export class Dragon{
  constructor(el,stage,seed=1,o={}){
   this.el=el;this.stage=stage;const E=this.E=EL[el],P=this.P=ST[stage],L=this.L=o.look||{};this.shiny=!!o.shiny;
@@ -44,12 +54,13 @@ export class Dragon{
   if(this.shiny){this.cB.lerp(C('#e8c15a'),.6);this.cW.lerp(C('#fff0b0'),.5);this.cU.lerp(C('#ffffff'),.4);this.cS=this.cB.clone().multiplyScalar(.6)}
   this.spT=L.sp?SPK_KEY[L.sp]:E.sp;this.tipT=L.tip?TIP_KEY[L.tip]:E.tip;
   this.B=P.bk*E.bulk*(1+.1*(L.bulk||0));
+  const pl=PLAN[el],vr=o.vary===false?()=>.5:mulberry(seed*31+7);this.PLN={...pl,tz:pl.tz*(.92+.16*vr()),lf:pl.lf*(.9+.2*vr()),lb:pl.lb*(.9+.2*vr()),nkv:.88+.24*vr(),tlv:.88+.24*vr(),wsv:.9+.2*vr()};this.B*=pl.rb;this.hornV=1+Math.floor(vr()*3);
   this.mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:this.shiny?.35:.68,metalness:this.shiny?.35:.04});
   this.eyeMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.25,emissive:this.cG,emissiveIntensity:P.glow*.8});
   this.wingMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide,roughness:.8});
   this.root=new THREE.Group();this.body=new THREE.Group();this.root.add(this.body);this.S=P.sc*(o.scale||1);this.root.scale.setScalar(this.S);
   this.torso();this.neckHead();this.tail();this.legs();this.wingsInit();this.aura();
-  this.len=(1.6+1.08*P.nk*E.nk*(1+.12*(L.nk||0))+.5*P.hd+2.2*E.tl)*this.S;this.h=1.8*this.S;
+  const Q=this.PLN;this.len=(1.6*Q.tz+1.08*P.nk*E.nk*Q.nkv*(1+.12*(L.nk||0))+.5*P.hd+2.2*E.tl*Q.tlv)*this.S;this.h=1.8*this.S*(.55+.45*Math.max(Q.lf,Q.lb));
   this.t=this.rng()*9;this.mode='idle';this.fw=0;this.spd=0;this.ph=0;this.fph=0;this.pitch=0;this.bank=0;this.flapRate=0;this.acts=[];this.fainted=0;
   this.root.traverse(m=>{if(m.isMesh)m.castShadow=true});this.update(0)}
  skin(u,a){const s=Math.sin(a),pat=this.L.pat||0;if(s<-.42)return this.cU;
@@ -60,23 +71,23 @@ export class Dragon{
   if(t==='cone')mb.cone(p,d,s,s*.32,this.cH,4);else if(t==='fin')mb.fin(p,up,back,s*1.05,s*1.4,this.cW);else if(t==='crystal')mb.bipyr(p.clone().addScaledVector(up,s*.25),d,s*1.25,s*.2,ICE,4);
   else if(t==='feather')mb.fin(p,up,back,s*.7,s*1.9,this.cU);else if(t==='plate')mb.fin(p,up,back,s*.75,s*1.3,this.cH);else mb.bipyr(p,up,s*.85,s*.38,this.cH,5)}
  torso(){const P=this.P,B=this.B,mb=new MB(this.rng);
-  const zs=[-.82,-.6,-.35,-.1,.15,.4,.62,.8],rx=[.24,.33,.4,.44,.45,.44,.38,.27].map(r=>r*B),ry=[.25,.32,.38,.42,.44,.43,.38,.3].map(r=>r*(.85+.15*B)),ys=[-.02,0,.01,.02,.03,.05,.08,.13];
+  const T=this.PLN.tz,zs=[-.82,-.6,-.35,-.1,.15,.4,.62,.8].map(z=>z*T),rx=[.24,.33,.4,.44,.45,.44,.38,.27].map(r=>r*B),ry=[.25,.32,.38,.42,.44,.43,.38,.3].map(r=>r*(.85+.15*B)),ys=[-.02,0,.01,.02,.03,.05,.08,.13];
   mb.loft(zs.map((z,i)=>V(0,ys[i],z)),rx,ry,(u,a)=>this.skin(u,a),{rad:9});
-  for(let i=1;i<7;i++)this.spike(mb,V(0,ys[i]+ry[i]-.03,zs[i]),Y,.2*P.spk+.03);
+  const sh=this.PLN.shell;for(let i=1;i<7;i++){this.spike(mb,V(0,ys[i]+ry[i]-.03,zs[i]),Y,(.2*P.spk+.03)*(sh?1.9:1));if(sh)for(const s of[1,-1])this.spike(mb,V(s*rx[i]*.72,ys[i]+ry[i]*.62,zs[i]),V(s*.7,.75,0).normalize(),(.2*P.spk+.06)*1.1)}
   if(P.scar){const sc=this.cU.clone().lerp(C('#efe2cf'),.55);mb.box(V(rx[4]*.97,.1,.12),.03,.035,.32,sc,.6,0,0);if(P.scar>1)mb.box(V(-rx[3]*.97,.05,-.14),.03,.03,.28,sc,-.7,0,0)}
   this.body.add(new THREE.Mesh(mb.geo(),this.mat))}
- neckHead(){const P=this.P,E=this.E,B=this.B,seg=.27*P.nk*E.nk*(1+.12*(this.L.nk||0)),r0=.26*Math.min(B,1.15),r1=.16;
-  const base=new THREE.Group();base.position.set(0,.16,.74);this.body.add(base);let par=base;this.neck=[];
+ neckHead(){const P=this.P,E=this.E,B=this.B,seg=.27*P.nk*E.nk*this.PLN.nkv*(1+.12*(this.L.nk||0)),r0=.26*Math.min(B,1.15),r1=.16;
+  const base=new THREE.Group();base.position.set(0,.16,.74*this.PLN.tz);this.body.add(base);let par=base;this.neck=[];
   for(let i=0;i<4;i++){const g=new THREE.Group();if(i)g.position.z=seg;par.add(g);const ra=lerp(r0,r1,i/4),rb=lerp(r0,r1,(i+1)/4),rm=(ra+rb)/2,mb=new MB(this.rng);
    mb.loft([V(0,0,-.07),V(0,0,seg*.5),V(0,0,seg+.06)],[ra,rm,rb],[ra*1.06,rm*1.06,rb*1.06],(u,a)=>this.skin(.25*i+u*.25,a),{rad:8});
    this.spike(mb,V(0,rm-.02,seg*.5),Y,.13*P.spk+.02);g.add(new THREE.Mesh(mb.geo(),this.mat));this.neck.push(g);par=g}
   const h=new THREE.Group();h.position.z=seg;par.add(h);h.scale.setScalar(P.hd);this.head=h;this.buildHead(h)}
- buildHead(h){const P=this.P,E=this.E,sn=P.sn,mb=new MB(this.rng),rd=1+(1-sn)*.35;
-  const hz=[-.17,-.05,.09,.22,.22+.15*sn,.22+.29*sn],hrx=[.15*rd,.21*rd,.21,.16,.11,.075],hry=[.15*rd,.19*rd,.17,.12,.09,.065],hy=[.03,.05,.04,0,-.02,-.035];
+ buildHead(h){const P=this.P,E=this.E,sn=P.sn*this.PLN.hs,mb=new MB(this.rng),rd=1+(1-sn)*.35;
+  const hz=[-.17,-.05,.09,.22,.22+.15*sn,.22+.29*sn],hrx=[.15*rd,.21*rd,.21,.16,.11,.075].map(r=>r*this.PLN.hw),hry=[.15*rd,.19*rd,.17,.12,.09,.065],hy=[.03,.05,.04,0,-.02,-.035];
   mb.loft(hz.map((z,i)=>V(0,hy[i],z)),hrx,hry,(u,a)=>Math.sin(a)<-.55?this.cU:this.cB,{rad:8});
   if(P.brow)for(const s of[1,-1])mb.box(V(s*.115,.165,.1),.13,.035,.11,this.cS,0,0,s*.32*P.brow);
   const tipC=this.cH.clone().lerp(C('#f4ead2'),.35),hornAt=(s,b,out,len,r,up=.6)=>{const pts=[],rr=[];for(let k=0;k<=5;k++){const t=k/5;pts.push(b.clone().add(V(s*out*t*len,len*(up*t-.25*t*t),-len*(.75*t+.25*t*t))));rr.push(r*(1-t*.95))}mb.loft(pts,rr,rr,u=>u>.65?tipC:this.cH,{rad:5})};
-  let ht=this.L.horn||0;if(!ht)ht=this.el==='eis'?4:1;
+  let ht=this.L.horn||0;if(!ht)ht=this.el==='eis'?4:this.hornV;
   const hl=Math.max(P.horn,this.L.horn&&ht!==5?.45:0)*(this.el==='stein'?.7:this.el==='schatten'?1.2:1),hr=.045*(this.el==='stein'?1.5:1);
   if(hl&&ht!==5){for(const s of[1,-1]){
    if(ht===4){mb.bipyr(V(s*.09,.17,-.1),V(s*.3,.75,-.7),.5*hl,.05,ICE,4);if(hl>=.8)mb.bipyr(V(s*.16,.07,-.04),V(s*.9,.2,-.5),.22*hl,.035,ICE,4)}
@@ -86,6 +97,7 @@ export class Dragon{
    if(ht===3)mb.cone(V(0,.18,-.04),V(0,1,-.2),.22*hl+.05,.035,tipC,4);
    if(P.horn>=1.1&&ht!==3)mb.cone(V(0,.09,.22+.1*sn),V(0,1,.45),.1*hl,.028,this.cH,4)}
   if(this.el==='wasser')for(const s of[1,-1])mb.fin(V(s*.17,.02,-.06),V(s,.35,0).normalize(),V(0,0,-1),.16+.08*P.horn,.24,this.cW);
+  if(this.PLN.frill)for(let k=0;k<7;k++){const a=(k/6-.5)*2.4;mb.fin(V(Math.sin(a)*.12,.04+Math.cos(a)*.1,-.14),V(Math.sin(a),Math.cos(a),-.2).normalize(),V(0,0,-1),.22+.12*P.horn,.22,k%2?this.cW:this.cH)}
   if(this.el==='sturm')for(let k=0;k<3;k++)mb.fin(V(0,.17-.02*k,-.08-.05*k),Y,V(0,.25,-1).normalize(),.1+.08*P.horn,.35,this.cU);
   const tl=.05*P.teeth+.015,tc=C('#fbf5e6');for(let k=0;k<4;k++){const z=.12+k*.085*sn;for(const s of[1,-1])mb.cone(V(s*(.1-k*.017),-.045,z),V(0,-1,.15),tl*(k?1:1.4),.016,tc,3)}
   h.add(new THREE.Mesh(mb.geo(),this.mat));
@@ -97,7 +109,7 @@ export class Dragon{
   for(const s of[1,-1]){const c=V(s*(.155+er*.35),.085,.075);me.ell(c,er*.75,er,er,scl,5,7);me.ell(V(c.x+s*er*.62,c.y,c.z+er*.22),er*.2,er*(this.stage<3?.75:.8),er*(this.stage<3?.45:.18),C('#120c0a'),4,6)}
   h.add(new THREE.Mesh(me.geo(),this.eyeMat));
   this.mouth=new THREE.Object3D();this.mouth.position.set(0,-.06,.3+.3*sn);h.add(this.mouth)}
- tail(){const P=this.P,E=this.E,B=this.B,n=9,seg=.3*E.tl,r0=.27*Math.min(B,1.2),base=new THREE.Group();base.position.set(0,.03,-.8);this.body.add(base);let par=base;this.tl=[];
+ tail(){const P=this.P,E=this.E,B=this.B,n=9,seg=.3*E.tl*this.PLN.tlv,r0=.27*Math.min(B,1.2),base=new THREE.Group();base.position.set(0,.03,-.8*this.PLN.tz);this.body.add(base);let par=base;this.tl=[];
   for(let i=0;i<n;i++){const g=new THREE.Group();if(i)g.position.z=-seg;par.add(g);const ra=r0*Math.pow(1-i/n,1.1)+.02,rb=r0*Math.pow(1-(i+1)/n,1.1)+.02,rm=(ra+rb)/2,mb=new MB(this.rng);
    mb.loft([V(0,0,.06),V(0,0,-seg*.5),V(0,0,-seg-.05)],[ra,rm,rb],[ra,rm,rb],(u,a)=>this.skin(.3+.08*i+u*.08,a),{rad:7});
    this.spike(mb,V(0,rm-.02,-seg*.5),Y,(.17*P.spk+.02)*(1-i/n*.55));if(i===n-1)this.tip(mb,V(0,0,-seg));
@@ -112,17 +124,17 @@ export class Dragon{
   else if(t==='club')mb.bipyr(p.clone().add(V(0,0,-.08)),b,.36*s+.1,.14*s+.04,this.cH,6);
   else mb.cone(p,b,.5*s,.06,this.cH,4)}
  legs(){const P=this.P,B=this.B;this.lg=[];
-  for(const f of[1,0])for(const s of[1,-1]){const L=.42*P.leg*(f?1:1.07),r=(f?.11:.14)*Math.min(B,1.2)*(P.sc<.7?1.15:1),hip=new THREE.Group();hip.position.set(s*(f?.27:.3)*B,LA,f?.5:-.5);this.body.add(hip);
+  const Q=this.PLN;for(const f of[1,0])for(const s of[1,-1]){if(f&&Q.fl==='none')continue;const arm=f&&Q.fl==='arm',L=.42*P.leg*(f?Q.lf:1.07*Q.lb),r=(f?.11:.14)*Math.min(B,1.2)*(P.sc<.7?1.15:1)*(arm?.7:1)*(f?1:Math.sqrt(Q.lb)),hip=new THREE.Group();hip.position.set(s*(f?.27:.3)*B*(arm?.8:1),LA+(arm?.1:0),(f?.5:-.5)*Q.tz);this.body.add(hip);
    let mb=new MB(this.rng);mb.loft([V(0,.1,0),V(0,-L*.5,0),V(0,-L,0)],[r*1.25,r,r*.72],[r*1.35,r*1.05,r*.72],this.cB,{rad:7,up:Z});hip.add(new THREE.Mesh(mb.geo(),this.mat));
    const knee=new THREE.Group();knee.position.y=-L;hip.add(knee);mb=new MB(this.rng);mb.loft([V(0,.03,0),V(0,-L,0)],[r*.72,r*.55],[r*.72,r*.55],this.cB,{rad:6,up:Z});knee.add(new THREE.Mesh(mb.geo(),this.mat));
    const foot=new THREE.Group();foot.position.y=-L;knee.add(foot);mb=new MB(this.rng);mb.box(V(0,-FOOT/2,.04),r*1.5,FOOT,r*2,this.cB);for(const k of[-1,0,1])mb.cone(V(k*r*.5,-FOOT*.6,.04+r),V(k*.2,-.3,1),.06+.03*P.teeth,.022,this.cH,3);foot.add(new THREE.Mesh(mb.geo(),this.mat));
-   this.lg.push({hip,knee,foot,L,f,s})}}
- wingsInit(){this.W=.95*this.P.wg*this.E.ws*(1+.12*(this.L.ws||0));this.wg=[];for(const s of[1,-1]){const g=new THREE.Group();g.position.set(s*.2*this.B,.3*(.85+.15*this.B),.42);g.scale.x=s;this.body.add(g);const m=new THREE.Mesh(new THREE.BufferGeometry(),this.wingMat);m.frustumCulled=false;g.add(m);this.wg.push({g,m,ok:0})}}
+   this.lg.push({hip,knee,foot,L,f,s,arm})}}
+ wingsInit(){this.W=.95*this.P.wg*this.E.ws*this.PLN.ws*this.PLN.wsv*(1+.12*(this.L.ws||0));this.wg=[];for(const s of[1,-1]){const g=new THREE.Group();g.position.set(s*.2*this.B,.3*(.85+.15*this.B),.42*this.PLN.tz);g.scale.x=s;this.body.add(g);const m=new THREE.Mesh(new THREE.BufferGeometry(),this.wingMat);m.frustumCulled=false;g.add(m);this.wg.push({g,m,ok:0})}}
  wingPts(s,flap){const W=this.W,R=(p,o,a)=>{const x=p.x-o.x,y=p.y-o.y;p.x=o.x+x*Math.cos(a)-y*Math.sin(a);p.y=o.y+x*Math.sin(a)+y*Math.cos(a);return p};
   const S=V(0,0,0),E=V(lerp(.12,.45,s)*W,lerp(.32,.14,s)*W,lerp(-.12,.06,s)*W),Wr=V(lerp(.1,1.02,s)*W,lerp(.45,.2,s)*W,lerp(-.42,-.05,s)*W);
   const F=[[10,1.05],[38,1],[70,.86],[105,.68]].map(([deg,l],i)=>{const a=deg*Math.PI/180,o=V(Math.cos(a),-.04,-Math.sin(a)),d=V(.12-.03*i,-.05-.06*i,-1).normalize().lerp(o,s).normalize();return Wr.clone().addScaledVector(d,l*W*(.55+.45*s))});
   R(E,S,flap);R(Wr,S,flap);F.forEach(p=>R(p,S,flap));R(Wr,E,flap*.45);F.forEach(p=>R(p,E,flap*.45));F.forEach(p=>R(p,Wr,flap*.25));return{S,E,Wr,F}}
- wingBuild(w,spread,flap){const{S,E,Wr,F}=this.wingPts(spread,flap),mb=new MB(),Bk=V(.04,-.06,-.95),tat=this.P.tat,cw=this.cW,ci=this.cW.clone().lerp(this.cS,.3),bone=this.cH.clone().lerp(this.cB,.5);
+ wingBuild(w,spread,flap){const{S,E,Wr,F}=this.wingPts(spread,flap),mb=new MB(),Bk=V(.04,-.06,-.95*this.PLN.tz),tat=this.P.tat,cw=this.cW,ci=this.cW.clone().lerp(this.cS,.3),bone=this.cH.clone().lerp(this.cB,.5);
   mb.tri(S,E,Wr,ci);
   for(let i=0;i<F.length;i++){const a=F[i],b=i<F.length-1?F[i+1]:Bk,k=.17+tat*(i%2?.22:.06),Mm=a.clone().add(b).multiplyScalar(.5).lerp(Wr,k),cc=cw.clone().lerp(ci,i/4);mb.tri(Wr,a,Mm,cc);mb.tri(Wr,Mm,b,cc)}
   mb.tri(Wr,Bk,S,ci);
@@ -135,7 +147,7 @@ export class Dragon{
    a.p[k+1]+=v*dt;if(el==='sturm'||el==='sand'){const x=a.p[k],z=a.p[k+2],c=Math.cos(dt*2),s=Math.sin(dt*2);a.p[k]=x*c-z*s;a.p[k+2]=x*s+z*c}if(el==='blitz'){a.p[k]+=(Math.random()-.5)*.08;a.p[k+1]+=(Math.random()-.5)*.08}}
   a.pts.geometry.attributes.position.needsUpdate=true}
  play(n,d=1,o={}){this.acts.push({n,d,t0:this.t,...o})}
- setLeg(l,a1,a2){l.hip.rotation.x=a1;l.knee.rotation.x=a2;l.foot.rotation.x=-(a1+a2)}
+ setLeg(l,a1,a2,bp=0){l.hip.rotation.x=a1-bp;l.knee.rotation.x=a2;l.foot.rotation.x=-(a1+a2)}
  update(dt){this.t+=dt;const t=this.t,P=this.P,cr=P.cr;
   this.fw+=((this.mode==='fly'?1:0)-this.fw)*Math.min(1,dt*3);const fw=this.fw,walk=(1-fw)*this.spd;
   if(walk>.02)this.ph+=dt*(3.5+5*walk);if(fw>.02)this.fph+=dt*(5+3*this.flapRate);
@@ -150,18 +162,21 @@ export class Dragon{
    else if(a.n==='hit')hit=Math.max(hit,bump(p));else if(a.n==='dodge')dodge=bump(p)*(a.side||1);else if(a.n==='faint')faint=sstep(0,1,p);
    return true});
   if(this.fainted)faint=1;if(roar)sleep=0;
-  const cr2=Math.max(cr,sleep*1.4),a1F=-.18-.3*cr2,a2F=.36+.5*cr2,LF=this.lg[0].L,D=LF*Math.cos(a1F)+LF*Math.cos(a1F+a2F)+FOOT,a1B=-.45-.25*cr2,LB=this.lg[2].L,a2B=Math.acos(clamp((D-FOOT-LB*Math.cos(a1B))/LB,-1,1))-a1B;
+  const Q=this.PLN,cr2=Math.max(cr,sleep*1.4),bp=Q.bp*(1-fw)*(1-faint),lgF=this.lg.find(l=>l.f&&!l.arm),LB=this.lg.find(l=>!l.f).L;let D,a1F,a2F,a1B=-.45-.25*cr2,a2B;
+  if(lgF){a1F=-.18-.3*cr2;a2F=.36+.5*cr2;const LF=lgF.L;D=LF*Math.cos(a1F)+LF*Math.cos(a1F+a2F)+FOOT;a2B=Math.acos(clamp((D-FOOT-LB*Math.cos(a1B))/LB,-1,1))-a1B}
+  else{a2B=.85+.3*cr2;D=LB*Math.cos(a1B)+LB*Math.cos(a1B+a2B)+FOOT;a1F=-1;a2F=1.6}
   for(const l of this.lg){const ph=this.ph+(((l.s>0)===!!l.f)?0:Math.PI),s=Math.sin(ph),c=Math.cos(ph);let a1=l.f?a1F:a1B,a2=l.f?a2F:a2B;
    a1+=.42*s*walk;a2+=.6*Math.max(0,-c)*walk;if(l.f&&claw){a1-=1.1*claw*(l.s>0?1:.4);a2-=.3*claw}if(l.f&&rear){a1-=.6*rear;a2+=.3*rear}if(faint)a1+=.5*faint*(l.f?1:-1);
-   this.setLeg(l,lerp(a1,l.f?-.7:1.25,fw),lerp(a2,l.f?1.9:.35,fw))}
-  const by=D-LA+.016*Math.sin(t*(sleep?1:2.1))*(1-fw)-.07*Math.sin(this.fph)*fw+.04*Math.abs(Math.sin(this.ph))*walk+rear*.25-faint*.42;
-  this.body.position.set(dodge*.6,by,lunge*ldist/this.S-hit*.22);this.body.rotation.set(-rear*.42+this.pitch*fw+hit*.1,0,this.bank*fw+faint*1.25);
-  const nI=[-.55+.3*cr,-.22+.1*cr,-.03+.05*cr,.3],nF=[-.14,-.04,0,.12],nR=[-.35,-.18,-.05,-.1],nS=[.35,.3,.25,.1];let hs=0;
+   if(l.arm){a1=a1F+.12*Math.sin(t*1.4+l.s)+.2*s*walk-.8*claw;a2=a2F-.6*claw}
+   this.setLeg(l,lerp(a1,l.f?-.7:1.25,fw),lerp(a2,l.f?1.9:.35,fw),bp)}
+  const zB=-.5*Q.tz,by=D-(LA*Math.cos(bp)-zB*Math.sin(bp))+.016*Math.sin(t*(sleep?1:2.1))*(1-fw)-.07*Math.sin(this.fph)*fw+.04*Math.abs(Math.sin(this.ph))*walk+rear*.25-faint*.42;
+  this.body.position.set(dodge*.6,by,lunge*ldist/this.S-hit*.22);this.body.rotation.set(bp-rear*.42+this.pitch*fw+hit*.1,0,this.bank*fw+faint*1.25);
+  const nI=Q.hunch?[-.22+.2*cr,-.02,.12,.3]:[-.55+.3*cr-bp*.9,-.22+.1*cr,-.03+.05*cr,.3],nF=[-.14,-.04,0,.12],nR=[-.35,-.18,-.05,-.1],nS=[.35,.3,.25,.1];let hs=0;
   for(let i=0;i<4;i++){const a=lerp(nI[i],nF[i],fw)+nR[i]*roar+nS[i]*sleep+(i===0?.25*hit+.3*faint:0)+(i<2?.12*down:0);this.neck[i].rotation.x=a;this.neck[i].rotation.y=i<2?(.1*Math.sin(t*.45+i)*(1-fw)*(1-roar)+sleep*.35):0;hs+=a}
   this.head.rotation.x=-hs*.85-.35*roar+.1*down+.03*Math.sin(t*.8)+sleep*.3;
   this.jaw.rotation.x=.04+.85*Math.max(open,roar*.9)+.02*Math.sin(t*1.7)*(1-sleep);
   const tb=[-.28,0,.05,.06,.07,.07,.06,.05,.04];
-  for(let i=0;i<this.tl.length;i++){const g=this.tl[i];g.rotation.x=lerp(tb[i],i?.02:.06,fw)+.05*Math.sin(t*2-i*.5)*fw-sleep*(i?.0:.1);g.rotation.y=Math.sin(t*1.25-i*.55)*(.07+.06*walk+.12*roar)*(1-.6*fw)*(1-sleep*.8)-.08*dodge+sleep*.28}
+  for(let i=0;i<this.tl.length;i++){const g=this.tl[i];g.rotation.x=lerp(tb[i],i?.02:.06,fw)+(i<3?-bp*.35:0)+.05*Math.sin(t*2-i*.5)*fw-sleep*(i?.0:.1);g.rotation.y=Math.sin(t*1.25-i*.55)*(.07+.06*walk+.12*roar)*(1-.6*fw)*(1-sleep*.8)-.08*dodge+sleep*.28}
   const sp=Math.max(fw,spread),fl=fw*(.72*Math.sin(this.fph)+.12)+(1-fw)*spread*.35;for(const w of this.wg)this.wingBuild(w,sp,fl);
   this.eyeMat.emissiveIntensity=(P.glow*(.75+.25*Math.sin(t*2.6))+bright*1.5)*(1-sleep);this.updAura(dt)}
  chest(){return this.body.localToWorld(V(0,.15,.35))}

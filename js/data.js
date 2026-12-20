@@ -58,7 +58,7 @@ export function envMul(el){if(el==='neutral')return 1;let m=1;if(CTX.day){if(el=
 export function envText(){const o=[CTX.day?'Tag: Feuer und Sand +10 %':'Nacht: Schatten +15 %, Eis +10 %'];const w=WX[CTX.wx];if(w&&CTX.wx!=='klar'){const p=Object.entries(w.mul).map(([e,v])=>EL[e].n+' '+(v>1?'+':'−')+Math.round(Math.abs(v-1)*100)+' %');if(w.acc)p.push('alle außer '+EL[w.ex].n+' treffen schlechter');o.push(w.n+': '+p.join(', '))}return o}
 
 /* ---------- Kampfregeln ---------- */
-export const BAL={lvlMix:.3,lvlF:0,healCore:.4,burnCore:.6,heal:.29,armor:.09,armorAdd:2,veil:.7,evade:.5,sturmEv:.9,burn:.08,chain:1.7,drain:.35};
+export const BAL={lvlMix:0,lvlF:.045,healCore:.4,burnCore:.6,heal:.29,armor:.09,armorAdd:2,veil:.7,evade:.5,sturmEv:.9,burn:.08,chain:1.7,drain:.35};
 export function mods(dr){const m={atk:1,def:1,hp:1,spd:0,en0:40,regen:15,crit:.05,critM:1.5,pw:[0,0,0,0],cs:[0,0,0,0],cdm:[0,0,0,0],core:1,thorns:0,life:0};
  const sk=dr.sk||[0,0,0];for(let p=0;p<3;p++)for(let t=0;t<sk[p];t++)TREE[p][t].f(m);
  const d=lookDelta(dr.look);m.hp*=1+d.hp/100;m.spd+=d.spd;m.def*=1+d.def/100;m.atk*=1+d.atk/100;return m}
@@ -82,7 +82,7 @@ export function act(a,d,i,rng){const ev=[],m=mv(a,i),core=i===2?a.m.core:1;
  const w=WX[CTX.wx];let acc=m.acc/100;if(a.st.veil)acc*=a.st.veilP||BAL.veil;if(d.st.evade&&!m.sure)acc*=d.st.evP||BAL.evade;if(d.el==='sturm'&&!m.sure)acc*=BAL.sturmEv;if(w&&w.acc&&a.el!==w.ex)acc*=w.acc;
  if(rng()>=acc){ev.push({t:'miss',w:d});return ev}
  const el=m.el?a.el:'neutral',mult=tm(el,d.el),arm=1+BAL.armor*(d.st.armor||0),crit=rng()<a.m.crit;
- let x=m.pow*a.atk/(a.atk+d.def*arm)*(1+.09*(lerp(d.lvl,a.lvl,BAL.lvlMix)-1))*mult*envMul(el)*(.9+.2*rng())*clamp(1+BAL.lvlF*(a.lvl-d.lvl),.6,1.6)*(crit?a.m.critM:1),chain=false;
+ let x=m.pow*a.atk/(a.atk+d.def*arm)*(1+.09*(lerp(d.lvl,a.lvl,BAL.lvlMix)-1))*mult*envMul(el)*(.9+.2*rng())*clamp(1+BAL.lvlF*(a.lvl-d.lvl),.4,1.8)*(crit?a.m.critM:1),chain=false;
  if(d.st.charged&&a.el==='blitz'&&m.el&&m.eff!=='charge'){x*=d.st.chM||BAL.chain;d.st.charged=0;chain=true}
  x=Math.max(1,Math.round(x));hurt(d,x,ev);ev.push({t:'dmg',w:d,x,mult,chain,crit,el,hp:d.hp});
  if(d.m.thorns&&d.hp>0){const tx=Math.max(1,Math.round(x*d.m.thorns));a.hp=Math.max(0,a.hp-tx);ev.push({t:'thorn',w:a,x:tx,hp:a.hp})}
