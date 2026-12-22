@@ -6,8 +6,14 @@ Rundenbasiertes 3D-Drachenabenteuer im Browser mit offener Welt. Gebaut mit Thre
 Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren“ bzw. „Zum Startbildschirm hinzufügen“ wählen. Die App startet dann im Vollbild und läuft auch offline.
 
 ## Steuerung
-- **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4 und 5 für eine Drachenfrucht
+- **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · T Drachen wechseln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4, 5 für eine Drachenfrucht, 6 zum Wechseln
 - **Handy:** Joystick links, Knöpfe rechts, Wischen dreht die Kamera, der orange Knopf unten zum Sprechen und Handeln
+
+## Version 1.1.0 – Pakete 13 bis 16
+- **Drachen wechseln (13):** Knopf „Drachen“ oben rechts oder Taste T, Ställe als Orte (Gehege mit Scheune neben dem Nest, kleine Ställe in jedem Dorf, Zeichen „S“). Die anderen Drachen laufen im Gehege herum. **Im Kampf** „Drachen wechseln“ (kostet den Zug) und nach einem K.o. einen anderen Drachen schicken. Alle Drachen erholen sich langsam von selbst.
+- **Tiere (14):** Rehe und Schafe, Hasen und Pinguine, Kamele, Eidechsen, Krabben, Bergziegen, Bisons und Wölfe je nach Gebiet; sie fliehen vor Drachen. Vogelschwärme am Tag, Glühwürmchen nachts.
+- **Heilquellen und Schlafplätze (15):** In jedem Gebiet eine leuchtende Heilquelle (heilt den aktiven Drachen schnell, ruht danach 2 Minuten) und ein Schlafplatz (Lagerplatz mit Zelt und Feuer, Schlafhöhle oder Drachenhorst). Schlafen heilt alle Drachen, lässt die Zeit vergehen, speichert und setzt den **Rückkehrpunkt**: Nach einer Niederlage wacht man dort auf. Alles auf der Weltkarte und per Kompass erreichbar.
+- **Mehr Abwechslung (16):** Drachenschuppen zum Sammeln und Eintauschen in den Dörfern, Schatztruhen, ein wandernder Händler mit seltenen Waren, Sternschnuppen bei Nacht (Wunsch erfüllt sich), Dracheneier, die nach 5 Siegen schlüpfen; 7 neue Erfolge (insgesamt 32).
 
 ## Version 1.0.0 – alle 12 Pakete
 
@@ -77,7 +83,7 @@ Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren�
 ### 11 · Langzeitziele
 - **8 Bossdrachen** in ihren Horten (Tiefenkönigin, Dünenkaiser, Aschenfürst, Frostkrone, Donnergrimm, Himmelsbrecher, Bergherz, Nachtschlund), Level 10 bis 26
 - **Drachenbuch** mit 40 Einträgen (8 Elemente × 5 Stufen): gesehen, besiegt, gezähmt
-- **25 Erfolge**
+- **Erfolge** (seit 1.1: 32)
 - **Tägliche Herausforderung** mit wechselnder Sonderregel und Serie
 - **Drachenturnier** mit vier Runden
 - Alpha-Drachen (stärker, jagen dich) und seltene schillernde Drachen

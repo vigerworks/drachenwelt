@@ -191,4 +191,6 @@ export const ACH=[
  {id:'nacht',n:'Nachtschwärmer',d:'Gewinne einen Kampf bei Nacht.'},{id:'wetter',n:'Wetterfest',d:'Gewinne einen Kampf bei Gewitter, Schnee oder Sandsturm.'},
  {id:'shiny',n:'Glitzerfund',d:'Begegne einem schillernden Drachen.'},{id:'buch20',n:'Forscher',d:'Trage 20 Einträge ins Drachenbuch ein.'},{id:'buch40',n:'Drachenkundler',d:'Vervollständige alle 40 Einträge im Drachenbuch.'},
  {id:'turnier',n:'Turniersieger',d:'Gewinne das Drachenturnier.'},{id:'daily7',n:'Treue Seele',d:'Schaffe die Tägliche Herausforderung an 7 Tagen.'},{id:'code',n:'Tauschpartner',d:'Hole einen Drachen per Drachen-Code in deinen Stall.'},
- {id:'skill5',n:'Meisterschaft',d:'Schalte die letzte Fähigkeit eines Pfades frei.'}];
+ {id:'skill5',n:'Meisterschaft',d:'Schalte die letzte Fähigkeit eines Pfades frei.'},
+ {id:'schlaf',n:'Gute Nacht',d:'Ruhe dich an einem Schlafplatz aus.'},{id:'quelle',n:'Quellenkundig',d:'Erhole dich an fünf verschiedenen Heilquellen.'},{id:'schuppe50',n:'Schuppensammler',d:'Sammle 50 Drachenschuppen.'},
+ {id:'ei',n:'Schlüpfstunde',d:'Lass ein Drachenei schlüpfen.'},{id:'stern',n:'Sternenkind',d:'Wünsch dir etwas bei einer Sternschnuppe.'},{id:'haendler',n:'Guter Kunde',d:'Kaufe etwas beim wandernden Händler.'},{id:'wechsel',n:'Teamwork',d:'Gewinne einen Kampf, in dem du den Drachen gewechselt hast.'}];

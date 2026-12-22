@@ -95,6 +95,8 @@ input[type=range]{min-height:30px;padding:0;accent-color:var(--acc)}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(242,234,216,.85)}
 .tbtn{position:absolute;right:18px;bottom:24px;display:grid;gap:8px;width:120px}.tbtn button{min-height:52px;background:var(--pan)}.tbtn .pri{background:var(--acc)}
 #labels div{position:absolute;transform:translate(-50%,-100%);font-size:14px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(9,22,19,.72);white-space:nowrap;pointer-events:none}
+#fade{position:fixed;inset:0;background:#05090a;opacity:0;pointer-events:none;transition:opacity .6s;z-index:40}#fade.on{opacity:1}
+#labels div.me{background:rgba(60,110,40,.9)}
 #labels div.al{background:rgba(140,20,20,.85)}#labels div.sh{background:rgba(170,130,20,.9)}#labels div.bo{background:rgba(80,20,110,.9);font-size:15px}
 /* Kampf */
 .fp{position:absolute;top:12px;width:min(330px,calc(50% - 18px));padding:10px 12px;display:grid;gap:5px}
@@ -199,17 +201,17 @@ input[type=range]{min-height:30px;padding:0;accent-color:var(--acc)}
 
 <div id="hud" class="scr">
  <div class="plate panel"><div class="nm"><b id="hName"></b><span id="hLv"></span></div><div class="bar hp"><i id="hHp"></i><em id="hHpT"></em></div><div class="bar xp"><i id="hXp"></i></div><span id="hGold"></span></div>
- <div class="trc"><span id="hBio" class="chip"></span><span id="hTime" class="chip"></span><button id="hMap">Karte</button><button id="bMenu">Menü</button></div>
+ <div class="trc"><span id="hBio" class="chip"></span><span id="hTime" class="chip"></span><button id="hSw">Drachen</button><button id="hMap">Karte</button><button id="bMenu">Menü</button></div>
  <div id="comp"><i id="compA"></i><span id="compT"></span></div>
  <button id="act" class="pri"></button>
- <div class="hint">W A S D laufen · Umschalt rennen · Leertaste fliegen · R/F hoch/runter · E handeln · M Karte · Maus ziehen dreht die Kamera</div>
+ <div class="hint">W A S D laufen · Umschalt rennen · Leertaste fliegen · R/F hoch/runter · E handeln · T Drachen wechseln · M Karte · Maus ziehen dreht die Kamera</div>
  <div id="touch"><div id="joy"><i id="knob"></i></div><div class="tbtn"><button id="tUp">Hoch</button><button id="tFly" class="pri">Abheben</button><button id="tDn">Runter</button></div></div>
  <div id="labels"></div>
 </div>
 
 <div id="bhud" class="scr">
  <div class="fp L panel" id="fpP"></div><div class="fp R panel" id="fpE"></div><span id="benv" class="chip"></span>
- <div class="bbot"><div id="bmsg" class="panel"></div><div class="moves" id="moves"></div><div class="brow2"><button id="bFruit">Drachenfrucht</button><button id="bTyp2">Typen-Tabelle</button><button id="bFlee">Fliehen</button></div></div>
+ <div class="bbot"><div id="bmsg" class="panel"></div><div class="moves" id="moves"></div><div class="brow2"><button id="bSw">Drachen wechseln</button><button id="bFruit">Drachenfrucht</button><button id="bTyp2">Typen-Tabelle</button><button id="bFlee">Fliehen</button></div></div>
 </div>
 
 <div id="menu" class="scr ov"><div class="dlg panel"><h2>Menü</h2><div class="menu">
@@ -220,7 +222,7 @@ input[type=range]{min-height:30px;padding:0;accent-color:var(--acc)}
 <div id="res" class="scr ov"><div class="dlg panel" style="text-align:center"><h2 id="rT"></h2><div id="rX"></div><div id="rB"></div></div></div>
 <div id="dlg" class="scr ov"><div class="dlg panel"><h2 id="dT"></h2><div id="dX"></div><div id="dB"></div></div></div>
 <div id="types" class="scr ov"><div class="dlg panel wide"><h2>Typen und Wetter</h2><p class="note">Zeile greift an, Spalte wird getroffen. Jedes Element ist gegen zwei andere stark und gegen zwei schwach.</p><div class="scroll" id="tTab"></div><div id="tList"></div><button id="tOk" class="pri">Schließen</button></div></div>
-<div id="toast"></div><div id="nums"></div>
+<div id="fade"></div><div id="toast"></div><div id="nums"></div>
 
 <script src="vendor/qrcode.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
