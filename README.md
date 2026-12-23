@@ -9,6 +9,12 @@ Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren�
 - **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · T Drachen wechseln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4, 5 für eine Drachenfrucht, 6 zum Wechseln
 - **Handy:** Joystick links, Knöpfe rechts, Wischen dreht die Kamera, der orange Knopf unten zum Sprechen und Handeln
 
+## Version 1.2.0 – Pakete 19 bis 21: Landschaft und Kollision
+- **Neue Bäume (19):** Eichen (auch herbstlich), Birken, Tannen, verschneite Tannen, windschiefe Kiefern, Palmen mit Kokosnüssen, knorrige Schattenbäume mit Ranken, kahle und verkohlte Bäume mit Glut, Akazien, drei Kaktusarten, Beerensträucher, Felsen mit Moos. Jede Art hat mehrere Varianten, jeder Baum einen leicht eigenen Farbton. Kronen und Gräser wiegen sich im Wind, bei Sturm stärker. Alle Formen stehen in `js/nature.js`.
+- **Wälder und Boden (20):** Bäume wachsen in Gruppen (Wälder und Lichtungen). Gräser, Blumen, Farne, Steinchen, Eissplitter, Glutsteine, leuchtende Pilze und Schilf am Ufer je nach Gebiet; umgestürzte Baumstämme. Bodendetails werden nur in der Nähe gezeichnet, auf „Niedrig“ deutlich weniger.
+- **Objektkollision (21):** Bäume, Felsen und Stämme stehen mit Abstand und nie in Dörfern, Ställen, Heilquellen, Schlafplätzen, Questorten, Truhen oder Hindernissen. Der Drache stößt am Stamm an (Brust und Rumpf werden geprüft) und gleitet entlang; beim Fliegen weicht er Baumkronen und hohen Felsen aus. Auch Zelt, Höhle, Truhen und Händlerwagen sind fest. Wilde Drachen und Tiere laufen um Hindernisse herum. Steht ein Baum zwischen Kamera und Drache, wird er durchsichtig.
+- **Prüfung:** automatischer Test über 8 Gebiete (keine Überschneidungen bei 2745 Objekten), Anlauf gegen 12 Bäume, Flug gegen eine Krone, Tiere und Drachen nach 8 Sekunden Bewegung, Handy-Durchlauf ohne Fehler.
+
 ## Version 1.1.1 – Paket 18: Schwanzspitzen je Element
 Jedes Element hat eine eigene, sofort erkennbare Schwanzspitze: Feuer eine Flammenklinge mit lodernden Zungen, Wasser einen zweilappigen Flossenfächer, Eis ein durchscheinendes Kristallbündel, Sturm einen Federfächer wie ein Vogelschwanz, Sand einen Skorpionstachel mit glühender Spitze, Blitz eine gezackte, flackernde Blitzgabel, Stein eine Felskeule mit Zacken (ab Stufe 3 mit glühenden Rissen) und Schatten eine Sichel mit violett glimmender Schneide. Die Spitze wächst mit der Stufe und bekommt mehr Zungen, Federn, Kristalle oder Zacken. Flammen und Blitze flackern, Federn spreizen sich im Flug, die Flosse schlägt beim Laufen, und bei Angriffen leuchtet die Spitze auf. Im Editor ist jede Spitze auch für andere Elemente wählbar („Element“ nimmt die passende). Gespeicherte Drachen und Drachencodes bleiben gültig.
 
@@ -102,7 +108,8 @@ Jedes Element hat eine eigene, sofort erkennbare Schwanzspitze: Feuer eine Flamm
 | `index.html` | Oberfläche und Gestaltung |
 | `js/data.js` | Spielregeln ohne Grafik: Elemente, Fähigkeiten, Fähigkeitsbaum, Wetter, Kampf, Drachen-Code, Quests, Erfolge (auch in Node testbar) |
 | `js/dragon.js` | Drachenmodell, Effekte, Klang |
-| `js/game.js` | Welt, Bauwerke, Kampfablauf, Quests, Menüs, Spielstand |
+| `js/nature.js` | Bäume, Pflanzen, Bodendetails mit Varianten und Wind-Shader |
+| `js/game.js` | Welt, Bauwerke, Kollision, Kampfablauf, Quests, Menüs, Spielstand |
 | `js/util.js` | Hilfsfunktionen und Rauschen |
 | `vendor/` | Three.js 0.170 (MIT) und qrcode-generator (MIT) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | App-Version |
