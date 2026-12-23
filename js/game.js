@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {TAU,clamp,lerp,sstep,angLerp,wait,mulberry,hash2,hashStr,makeNoise,fbm,ridge,esc,today} from './util.js';
 import {ELS,EL,MOVES,EFFTXT,STAGE_N,stageOf,xpNeed,tm,PATHS,TREE,TIER_LVL,skillPts,canBuy,autoSkills,PAL,HORNS,SPIKES,TIPS,PATS,lookDelta,CTX,WX,envText,BAL,fighter,mv,usable,round,act,endRound,aiPick,simulate,encodeDragon,decodeDragon,BIOME_EL,VIL,QUESTS,WAYREW,BOSS,OBST,BIOME_OBST,DAILY_RULES,ACH} from './data.js';
 import {V3,V,Y,C,MB,DOT,SHT,Dragon,FX,AU} from './dragon.js';
-const VERSION='1.1.0';
+const VERSION='1.1.1';
 const $=id=>document.getElementById(id),_t=new V3();
 
 /* ================= Renderer, Szene, Himmel ================= */

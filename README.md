@@ -9,6 +9,9 @@ Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren�
 - **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · T Drachen wechseln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4, 5 für eine Drachenfrucht, 6 zum Wechseln
 - **Handy:** Joystick links, Knöpfe rechts, Wischen dreht die Kamera, der orange Knopf unten zum Sprechen und Handeln
 
+## Version 1.1.1 – Paket 18: Schwanzspitzen je Element
+Jedes Element hat eine eigene, sofort erkennbare Schwanzspitze: Feuer eine Flammenklinge mit lodernden Zungen, Wasser einen zweilappigen Flossenfächer, Eis ein durchscheinendes Kristallbündel, Sturm einen Federfächer wie ein Vogelschwanz, Sand einen Skorpionstachel mit glühender Spitze, Blitz eine gezackte, flackernde Blitzgabel, Stein eine Felskeule mit Zacken (ab Stufe 3 mit glühenden Rissen) und Schatten eine Sichel mit violett glimmender Schneide. Die Spitze wächst mit der Stufe und bekommt mehr Zungen, Federn, Kristalle oder Zacken. Flammen und Blitze flackern, Federn spreizen sich im Flug, die Flosse schlägt beim Laufen, und bei Angriffen leuchtet die Spitze auf. Im Editor ist jede Spitze auch für andere Elemente wählbar („Element“ nimmt die passende). Gespeicherte Drachen und Drachencodes bleiben gültig.
+
 ## Version 1.1.0 – Pakete 13 bis 16
 - **Drachen wechseln (13):** Knopf „Drachen“ oben rechts oder Taste T, Ställe als Orte (Gehege mit Scheune neben dem Nest, kleine Ställe in jedem Dorf, Zeichen „S“). Die anderen Drachen laufen im Gehege herum. **Im Kampf** „Drachen wechseln“ (kostet den Zug) und nach einem K.o. einen anderen Drachen schicken. Alle Drachen erholen sich langsam von selbst.
 - **Tiere (14):** Rehe und Schafe, Hasen und Pinguine, Kamele, Eidechsen, Krabben, Bergziegen, Bisons und Wölfe je nach Gebiet; sie fliehen vor Drachen. Vogelschwärme am Tag, Glühwürmchen nachts.

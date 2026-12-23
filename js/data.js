@@ -46,7 +46,7 @@ export const PAL=['','#b8321f','#e2752c','#f0b54a','#e8d35a','#6cc24a','#2e8b57'
 export const HORNS=['Element','Bogenhörner','Gerade Hörner','Krone','Kristall','Keine'];
 export const SPIKES=['Element','Kegel','Flossen','Kristalle','Federn','Platten','Felsen'];
 export const SPK_KEY=[null,'cone','fin','crystal','feather','plate','rock'];
-export const TIPS=['Element','Flammenklinge','Fächer','Kristalle','Federbusch','Spaten','Gabel','Keule','Stachel'];
+export const TIPS=['Element','Flammenklinge','Flossenfächer','Eiskristalle','Federfächer','Skorpionstachel','Blitzgabel','Felskeule','Schattensichel'];
 export const TIP_KEY=[null,'blade','fan','crystal','tuft','spade','fork','club','long'];
 export const PATS=['Element','Streifen','Flecken','Ohne'];
 export function lookDelta(L){if(!L)return{hp:0,spd:0,def:0,atk:0};return{hp:4*(L.bulk||0),spd:-.5*(L.bulk||0)+.5*(L.ws||0),def:-2*(L.ws||0)+(L.bulk||0),atk:2*(L.nk||0)}}
