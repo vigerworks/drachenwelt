@@ -9,6 +9,14 @@ Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren�
 - **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · T Drachen wechseln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4, 5 für eine Drachenfrucht, 6 zum Wechseln
 - **Handy:** Joystick links, Knöpfe rechts, Wischen dreht die Kamera, der orange Knopf unten zum Sprechen und Handeln
 
+## Version 1.5.0 – Paket 25: Drachenzucht
+In der Brutstätte lassen sich zwei Drachen ab Level 10 mit verschiedenen Elementen kreuzen (200 Gold, 5 Schuppen, bis zu 3 Zuchten am Tag; die Eltern bleiben unverändert). Das Ei schlüpft wie jedes andere.
+- **28 Mischdrachen**, je einer pro Elementpaar: Dampf, Magma, Plasma, Glas, Glutwind, Frostfeuer, Höllen, Gletscher, Taifun, Schlamm, Gewitter, Korallen, Tiefsee, Blizzard, Tundra, Polarlicht, Permafrost, Nordnacht, Sandsturm, Donnersturm, Gipfel, Nebel, Fulgurit, Canyon, Mumien, Erz, Irrlicht, Obsidian.
+- **Kampf:** Körper, Werte und Fähigkeiten vom ersten Elternteil; der zweite Angriff kommt vom zweiten Element (z. B. Dampfdrache: Feuer mit Wasserstrahl). Abwehr zu zwei Dritteln wie das erste und zu einem Drittel wie das zweite Element.
+- **Aussehen:** Körperbau des ersten Elements, Flügel, Streifen, Hörner und Schwanzspitze vom zweiten.
+- Drachen-Codes speichern jetzt auch Mischelement und „legendär“ (alte Codes bleiben gültig).
+- 2 neue Erfolge (39 insgesamt): Züchter, Meisterzüchter (10 verschiedene Mischdrachen).
+
 ## Version 1.4.0 – Paket 24: Nest ausbauen
 Am Nest gibt es „Nest ausbauen“ (der Platz um das Nest ist dafür größer und eben). Vier Bauten, bezahlt mit Gold, Schuppen und Urschuppen:
 - **Heilbecken** (250 Gold, 8 Schuppen): Hineinsteigen heilt sofort alle Drachen; im Stall erholen sie sich doppelt so schnell.

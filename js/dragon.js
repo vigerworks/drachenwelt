@@ -52,7 +52,8 @@ export class Dragon{
   const pc=(i,d)=>C(i?PAL[i]:d);
   this.cB=pc(L.b,E.body).lerp(C(E.stripe),(stage-1)*.07);this.cU=pc(L.u,E.belly);this.cW=pc(L.w,E.wc);this.cS=L.b?this.cB.clone().multiplyScalar(.55):C(E.stripe);this.cH=C(E.horn);this.cG=C(E.glow);
   if(this.shiny){this.cB.lerp(C('#e8c15a'),.6);this.cW.lerp(C('#fff0b0'),.5);this.cU.lerp(C('#ffffff'),.4);this.cS=this.cB.clone().multiplyScalar(.6)}
-  this.spT=L.sp?SPK_KEY[L.sp]:E.sp;this.tipT=L.tip?TIP_KEY[L.tip]:E.tip;
+  this.el2=o.el2||null;const E2=this.el2&&EL[this.el2];if(E2){if(!L.w)this.cW=C(E2.wc);if(!L.b){this.cB.lerp(C(E2.body),.3);this.cS=C(E2.stripe)}this.cH=C(E2.horn);this.cG.lerp(C(E2.glow),.5)}
+  this.spT=L.sp?SPK_KEY[L.sp]:E.sp;this.tipT=L.tip?TIP_KEY[L.tip]:E2?E2.tip:E.tip;
   this.B=P.bk*E.bulk*(1+.1*(L.bulk||0));
   const pl=PLAN[el],vr=o.vary===false?()=>.5:mulberry(seed*31+7);this.PLN={...pl,tz:pl.tz*(.92+.16*vr()),lf:pl.lf*(.9+.2*vr()),lb:pl.lb*(.9+.2*vr()),nkv:.88+.24*vr(),tlv:.88+.24*vr(),wsv:.9+.2*vr()};this.B*=pl.rb;this.hornV=1+Math.floor(vr()*3);
   this.leg=!!o.leg;this.mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:this.shiny?.35:this.leg?.45:.68,metalness:this.shiny?.35:this.leg?.25:.04});if(this.leg){this.mat.emissive=this.cG.clone();this.mat.emissiveIntensity=.16}

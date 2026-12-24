@@ -28,6 +28,8 @@ export const STAGE_N=['','Jungdrache','Junger Drache','Drache','Kampfdrache','Ur
 export const stageOf=l=>l<5?1:l<10?2:l<15?3:l<20?4:5;
 export const xpNeed=l=>30+25*(l-1);
 export const tm=(a,d)=>a==='neutral'?1:EL[a].beats.includes(d)?1.5:EL[d].beats.includes(a)?.67:1;
+// Mischdrachen wehren zu einem Drittel wie ihr zweites Element ab
+const tmF=(a,f)=>f.el2?(2*tm(a,f.el)+tm(a,f.el2))/3:tm(a,f.el);
 
 /* ---------- Paket 5: Fähigkeitsbaum ---------- */
 export const PATHS={feuer:['Inferno','Glutpanzer','Phönix'],wasser:['Sturzflut','Korallenhaut','Quelle'],eis:['Frostbiss','Gletscherpanzer','Ewiger Winter'],sturm:['Orkan','Wirbelwind','Himmelsläufer'],sand:['Wüstensturm','Sandpanzer','Fata Morgana'],blitz:['Donner','Funkenschild','Gewitterherz'],stein:['Felssturz','Bergfestung','Urgestein'],schatten:['Nachtjäger','Schattenmantel','Seelenfresser']};
@@ -63,10 +65,10 @@ export function mods(dr){const m={atk:1,def:1,hp:1,spd:0,en0:40,regen:15,crit:.0
  const sk=dr.sk||[0,0,0];for(let p=0;p<3;p++)for(let t=0;t<sk[p];t++)TREE[p][t].f(m);
  const d=lookDelta(dr.look);m.hp*=1+d.hp/100;m.spd+=d.spd;m.def*=1+d.def/100;m.atk*=1+d.atk/100;return m}
 export function fighter(dr,o={}){const [hp,a,df,sp]=EL[dr.el].stats,k=1+.09*(dr.lvl-1),m=mods(dr),lg=dr.leg?1.08:1;let mx=Math.round(hp*k*m.hp*(o.hpMul||1)*(dr.leg?1.1:1));
- const f={name:dr.name,el:dr.el,lvl:dr.lvl,maxHp:mx,hp:(dr.hp==null||o.full)?mx:clamp(Math.round(dr.hp),1,mx),atk:a*k*m.atk*(o.atkMul||1)*lg,def:df*k*m.def*lg,spd:sp+m.spd,en:m.en0,cd:[0,0,0,0],st:{},m,boss:!!o.boss};
+ const f={name:dr.name,el:dr.el,el2:dr.el2||null,lvl:dr.lvl,maxHp:mx,hp:(dr.hp==null||o.full)?mx:clamp(Math.round(dr.hp),1,mx),atk:a*k*m.atk*(o.atkMul||1)*lg,def:df*k*m.def*lg,spd:sp+m.spd,en:m.en0,cd:[0,0,0,0],st:{},m,boss:!!o.boss};
  if(CTX.rule==='energie')f.en=100;if(CTX.rule==='glas'){f.atk*=1.5;f.maxHp=Math.round(f.maxHp*.6);f.hp=Math.min(f.hp,f.maxHp)}
  return f}
-export const mv=(f,i)=>{const b=MOVES[f.el][i],m=f.m;return{...b,pow:b.pow?b.pow+m.pw[i]:0,cost:Math.max(0,b.cost+m.cs[i]),cd:b.cd?Math.max(b.self?3:1,b.cd+m.cdm[i]):0}};
+export const mv=(f,i)=>{const h=f.el2&&i===1,b=h?{...MOVES[f.el2][1],elx:f.el2}:MOVES[f.el][i],m=f.m;return{...b,pow:b.pow?b.pow+m.pw[i]:0,cost:Math.max(0,b.cost+m.cs[i]),cd:b.cd?Math.max(b.self?3:1,b.cd+m.cdm[i]):0}};
 const rawUse=(f,i)=>f.cd[i]<=0&&f.en>=mv(f,i).cost;
 export const usable=(f,i)=>{if(CTX.rule==='keinKlaue'&&i===0)return ![1,2,3].some(j=>rawUse(f,j));return rawUse(f,i)};
 function hurt(d,x,ev){if(d.hp-x<=0&&d.m.life&&!d.st.lifeUsed){d.st.lifeUsed=1;d.hp=Math.round(d.maxHp*.3);ev.push({t:'life',w:d,hp:d.hp});return}d.hp=Math.max(0,d.hp-x)}
@@ -81,7 +83,7 @@ export function act(a,d,i,rng){const ev=[],m=mv(a,i),core=i===2?a.m.core:1;
  if(d.st.stealth){d.st.stealth=0;ev.push({t:'stealth',w:d});return ev}
  const w=WX[CTX.wx];let acc=m.acc/100;if(a.st.veil)acc*=a.st.veilP||BAL.veil;if(d.st.evade&&!m.sure)acc*=d.st.evP||BAL.evade;if(d.el==='sturm'&&!m.sure)acc*=BAL.sturmEv;if(w&&w.acc&&a.el!==w.ex)acc*=w.acc;
  if(rng()>=acc){ev.push({t:'miss',w:d});return ev}
- const el=m.el?a.el:'neutral',mult=tm(el,d.el),arm=1+BAL.armor*(d.st.armor||0),crit=rng()<a.m.crit;
+ const el=m.el?(m.elx||a.el):'neutral',mult=tmF(el,d),arm=1+BAL.armor*(d.st.armor||0),crit=rng()<a.m.crit;
  let x=m.pow*a.atk/(a.atk+d.def*arm)*(1+.09*(lerp(d.lvl,a.lvl,BAL.lvlMix)-1))*mult*envMul(el)*(.9+.2*rng())*clamp(1+BAL.lvlF*(a.lvl-d.lvl),.4,1.8)*(crit?a.m.critM:1),chain=false;
  if(d.st.charged&&a.el==='blitz'&&m.el&&m.eff!=='charge'){x*=d.st.chM||BAL.chain;d.st.charged=0;chain=true}
  x=Math.max(1,Math.round(x));hurt(d,x,ev);ev.push({t:'dmg',w:d,x,mult,chain,crit,el,hp:d.hp});
@@ -121,7 +123,7 @@ export function simulate(n=200,lvl=10,opt={}){const res={},rng=Math.random;for(c
 /* ---------- Paket 8: Drachen-Code ---------- */
 const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 export function encodeDragon(dr){const L=dr.look||{},sk=dr.sk||[0,0,0],nm=[...new TextEncoder().encode((dr.name||'Drache').slice(0,14))].slice(0,30);
- const b=[2,ELS.indexOf(dr.el),clamp(dr.lvl|0,1,99),dr.shiny?1:0,L.b||0,L.u||0,L.w||0,L.pat||0,L.horn||0,L.sp||0,L.tip||0,(L.bulk||0)+2,(L.ws||0)+2,(L.nk||0)+2,sk[0]|sk[1]<<3,sk[2],nm.length,...nm];
+ const b=[2,ELS.indexOf(dr.el),clamp(dr.lvl|0,1,99),(dr.shiny?1:0)|(dr.leg?2:0)|((dr.el2?ELS.indexOf(dr.el2)+1:0)<<2),L.b||0,L.u||0,L.w||0,L.pat||0,L.horn||0,L.sp||0,L.tip||0,(L.bulk||0)+2,(L.ws||0)+2,(L.nk||0)+2,sk[0]|sk[1]<<3,sk[2],nm.length,...nm];
  let c=0x5A;for(const x of b)c=(c*31+x+7)&255;b.push(c);
  let bits=0,val=0,out='';for(const x of b){val=((val<<8)|x)&0xFFFF;bits+=8;while(bits>=5){out+=B32[(val>>(bits-5))&31];bits-=5}}if(bits)out+=B32[(val<<(5-bits))&31];
  return 'DW-'+out.match(/.{1,4}/g).join('-')}
@@ -130,7 +132,7 @@ export function decodeDragon(code){let s=String(code||'').toUpperCase().replace(
  if(b[0]!==2||b.length<18)return null;const n=b[16];if(b.length<18+n)return null;let c=0x5A;for(let i=0;i<17+n;i++)c=(c*31+b[i]+7)&255;if(c!==b[17+n])return null;
  const el=ELS[b[1]];if(!el)return null;let name='Drache';try{name=new TextDecoder().decode(new Uint8Array(b.slice(17,17+n)))}catch(e){}
  const cl=(v,mx)=>clamp(v|0,0,mx);const look={b:cl(b[4],PAL.length-1),u:cl(b[5],PAL.length-1),w:cl(b[6],PAL.length-1),pat:cl(b[7],3),horn:cl(b[8],5),sp:cl(b[9],6),tip:cl(b[10],8),bulk:cl(b[11],4)-2,ws:cl(b[12],4)-2,nk:cl(b[13],4)-2};
- const sk=[cl(b[14]&7,5),cl(b[14]>>3&7,5),cl(b[15],5)];return{name,el,lvl:clamp(b[2],1,99),shiny:b[3]&1,look,sk,xp:0,hp:null}}
+ const sk=[cl(b[14]&7,5),cl(b[14]>>3&7,5),cl(b[15],5)];const e2=ELS[((b[3]>>2)&15)-1],o={name,el,lvl:clamp(b[2],1,99),shiny:b[3]&1,look,sk,xp:0,hp:null};if(b[3]&2)o.leg=1;if(e2&&e2!==el)o.el2=e2;return o}
 
 /* ---------- Paket 7: Dörfer, Quests, Bosse ---------- */
 export const BIOME_EL=[null,'feuer','eis','sand','wasser','sturm','blitz','stein','schatten'];
@@ -180,6 +182,16 @@ export const BOSS=[
 export const WAKE={wasser:'eis',sand:'stein',feuer:'blitz',eis:'sturm',blitz:'feuer',sturm:'schatten',stein:'sand',schatten:'feuer'};
 export const LEGN={wasser:'Tiefenkind',sand:'Dünenprinz',feuer:'Aschenerbe',eis:'Frostfunke',blitz:'Donnerkind',sturm:'Himmelssohn',stein:'Bergkern',schatten:'Nachtsplitter'};
 export const WAKE_HP=2.6,WAKE_ATK=1.25;
+// Paket 25: Mischdrachen – Name je Elementpaar (Reihenfolge egal)
+const HYB0={'feuer+wasser':'Dampf','feuer+eis':'Frostfeuer','feuer+sturm':'Glutwind','feuer+sand':'Glas','feuer+blitz':'Plasma','feuer+stein':'Magma','feuer+schatten':'Höllen',
+ 'wasser+eis':'Gletscher','wasser+sturm':'Taifun','wasser+sand':'Schlamm','wasser+blitz':'Gewitter','wasser+stein':'Korallen','wasser+schatten':'Tiefsee',
+ 'eis+sturm':'Blizzard','eis+sand':'Tundra','eis+blitz':'Polarlicht','eis+stein':'Permafrost','eis+schatten':'Nordnacht',
+ 'sturm+sand':'Sandsturm','sturm+blitz':'Donnersturm','sturm+stein':'Gipfel','sturm+schatten':'Nebel',
+ 'sand+blitz':'Fulgurit','sand+stein':'Canyon','sand+schatten':'Mumien','blitz+stein':'Erz','blitz+schatten':'Irrlicht','stein+schatten':'Obsidian'};
+export const hybKey=(a,b)=>ELS.indexOf(a)<ELS.indexOf(b)?a+'+'+b:b+'+'+a;
+export const hybName=(a,b)=>HYB0[hybKey(a,b)]||'Misch';
+export const HYB_N=Object.keys(HYB0).length;
+export const speciesName=dr=>dr.el2?hybName(dr.el,dr.el2)+'drache':EL[dr.el].n+'drache';
 export const OBST={eiswand:{n:'Eiswand',els:['feuer','stein']},dornen:{n:'Dornenhecke',els:['feuer','schatten']},fels:{n:'Felsblock',els:['stein','blitz']},lava:{n:'Lavafeld',els:['eis','wasser']},sandberg:{n:'Sandverwehung',els:['sturm','sand']},wirbel:{n:'Wirbelbarriere',els:['sturm','blitz']},kristall:{n:'Dunkelkristall',els:['blitz','feuer']},riff:{n:'Korallenriff',els:['wasser','eis']}};
 export const BIOME_OBST=[['dornen','fels'],['lava','fels'],['eiswand'],['sandberg'],['riff'],['wirbel','eiswand'],['wirbel','fels'],['fels'],['kristall','dornen']];
 export const DAILY_RULES=[{id:'energie',n:'Volle Kraft',d:'Beide Drachen starten mit 100 Energie.'},{id:'glas',n:'Glaskanonen',d:'Alle treffen 50 % härter, haben aber 40 % weniger Lebenspunkte.'},{id:'keinKlaue',n:'Nur Elemente',d:'Klauenhieb ist gesperrt, solange eine Elementkraft bereit ist.'},{id:'nacht',n:'Mondfinsternis',d:'Der Kampf findet bei Nacht statt.'},{id:'gewitter',n:'Unwetter',d:'Es tobt ein Gewitter.'},{id:'regen',n:'Wolkenbruch',d:'Strömender Regen.'},{id:'sandsturm',n:'Sandsturm',d:'Ein Sandsturm nimmt die Sicht.'}];
@@ -189,7 +201,7 @@ export const ACH=[
  {id:'sieg1',n:'Erster Sieg',d:'Gewinne deinen ersten Kampf.'},{id:'sieg10',n:'Kampferprobt',d:'Gewinne 10 Kämpfe.'},{id:'sieg50',n:'Drachenbändiger',d:'Gewinne 50 Kämpfe.'},{id:'sieg150',n:'Legende',d:'Gewinne 150 Kämpfe.'},
  {id:'stufe3',n:'Erwachsen',d:'Ein Drache erreicht die Stufe „Drache“.'},{id:'stufe5',n:'Urgewalt',d:'Ein Drache erreicht die Stufe „Urdrache“.'},
  {id:'zahm1',n:'Neuer Freund',d:'Zähme deinen ersten wilden Drachen.'},{id:'zahm8',n:'Alle Elemente',d:'Habe Drachen aller acht Elemente im Stall.'},
- {id:'alpha',n:'Alphatier',d:'Besiege einen Alpha-Drachen.'},{id:'boss1',n:'Hortstürmer',d:'Besiege einen Bossdrachen.'},{id:'boss8',n:'Herr der Horte',d:'Besiege alle acht Bossdrachen.'},{id:'erwacht1',n:'Urzeitjäger',d:'Besiege einen erwachten Urdrachen.'},{id:'erwacht8',n:'Bezwinger der Urzeit',d:'Besiege alle acht erwachten Urdrachen.'},{id:'legende',n:'Legendärer Hüter',d:'Brüte einen legendären Drachen aus einem Boss-Ei aus.'},{id:'nest1',n:'Baumeister',d:'Baue dein Nest zum ersten Mal aus.'},{id:'nestvoll',n:'Drachenburg',d:'Baue alle vier Teile des Nests.'},
+ {id:'alpha',n:'Alphatier',d:'Besiege einen Alpha-Drachen.'},{id:'boss1',n:'Hortstürmer',d:'Besiege einen Bossdrachen.'},{id:'boss8',n:'Herr der Horte',d:'Besiege alle acht Bossdrachen.'},{id:'erwacht1',n:'Urzeitjäger',d:'Besiege einen erwachten Urdrachen.'},{id:'erwacht8',n:'Bezwinger der Urzeit',d:'Besiege alle acht erwachten Urdrachen.'},{id:'legende',n:'Legendärer Hüter',d:'Brüte einen legendären Drachen aus einem Boss-Ei aus.'},{id:'nest1',n:'Baumeister',d:'Baue dein Nest zum ersten Mal aus.'},{id:'nestvoll',n:'Drachenburg',d:'Baue alle vier Teile des Nests.'},{id:'zucht1',n:'Züchter',d:'Brüte deinen ersten Mischdrachen aus.'},{id:'zucht10',n:'Meisterzüchter',d:'Entdecke 10 verschiedene Mischdrachen.'},
  {id:'quest1',n:'Helfer in der Not',d:'Schließe eine Dorfquest ab.'},{id:'quest6',n:'Held der Dörfer',d:'Schließe alle sechs Dorfquests ab.'},{id:'wege3',n:'Viele Wege',d:'Löse Quests auf allen drei Wegen: Kampf, Kraft und Gespräch.'},
  {id:'hind5',n:'Wegbereiter',d:'Räume fünf Hindernisse mit Elementkraft aus dem Weg.'},{id:'biome',n:'Weltenbummler',d:'Besuche alle neun Gebiete.'},
  {id:'nacht',n:'Nachtschwärmer',d:'Gewinne einen Kampf bei Nacht.'},{id:'wetter',n:'Wetterfest',d:'Gewinne einen Kampf bei Gewitter, Schnee oder Sandsturm.'},
