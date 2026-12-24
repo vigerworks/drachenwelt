@@ -9,6 +9,13 @@ Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren�
 - **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · T Drachen wechseln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4, 5 für eine Drachenfrucht, 6 zum Wechseln
 - **Handy:** Joystick links, Knöpfe rechts, Wischen dreht die Kamera, der orange Knopf unten zum Sprechen und Handeln
 
+## Version 1.8.0 – Paket 28: Duell per Drachen-Code
+- Unter „Herausforderungen“ → **Duell**: Drachen-Code eintippen oder QR-Code scannen, Gegner ansehen und gegen ihn kämpfen. Der fremde Drache tritt mit seinen Fähigkeiten, seinem Aussehen, Mischelement und seiner Ausrüstung an; der Computer steuert ihn.
+- Schalter „Gleiches Level“ für faire Kämpfe (ist bei großem Levelunterschied vorausgewählt). Beide Drachen starten voll geheilt, Wechseln ist im Duell nicht erlaubt.
+- Belohnung: halbe Erfahrung, 50 Gold für den ersten Sieg am Tag gegen denselben Code. Bilanz und die letzten Duelle werden angezeigt; „Meinen Code zeigen“ gibt den eigenen Code zum Weitergeben.
+- Drachen-Codes enthalten jetzt auch die Ausrüstung (Code-Version 3, nur wenn Ausrüstung angelegt ist; ältere Codes bleiben gültig).
+- 2 neue Erfolge (46 insgesamt): Herausforderer, Duellmeister.
+
 ## Version 1.7.0 – Paket 27: Drachenturm
 - Ein Turm mit leuchtenden Fenstern steht am Nest (auch unter „Herausforderungen“). **50 Etagen**, jede mit festem Gegner (Stufe 4 bis 63), ab Etage 26 auch Mischdrachen, jede dritte Etage mit Sonderregel (wie bei der Täglichen Herausforderung), jede zehnte mit einem **Turmwächter** (Ignar, Vaelis, Korrun, Sythra, Morgath).
 - Lebenspunkte bleiben zwischen den Etagen erhalten (+20 % Heilung), Wechseln im Kampf ist erlaubt. Nach jeder Etage: weiter oder aufhören.
