@@ -4,7 +4,7 @@ import {TAU,clamp,lerp,sstep,angLerp,wait,mulberry,hash2,hashStr,makeNoise,fbm,r
 import {ELS,EL,MOVES,EFFTXT,STAGE_N,stageOf,xpNeed,tm,PATHS,TREE,TIER_LVL,skillPts,canBuy,autoSkills,PAL,HORNS,SPIKES,TIPS,PATS,lookDelta,CTX,WX,envText,BAL,fighter,mv,usable,round,act,endRound,aiPick,simulate,encodeDragon,decodeDragon,BIOME_EL,VIL,QUESTS,WAYREW,BOSS,OBST,BIOME_OBST,DAILY_RULES,ACH,WAKE,LEGN,WAKE_HP,WAKE_ATK} from './data.js';
 import {V3,V,Y,C,MB,DOT,SHT,Dragon,FX,AU} from './dragon.js';
 import {buildNature,WIND,windMat} from './nature.js';
-const VERSION='1.3.0';
+const VERSION='1.4.0';
 const $=id=>document.getElementById(id),_t=new V3();
 
 /* ================= Renderer, Szene, Himmel ================= */
@@ -217,7 +217,7 @@ const PL={pos:V(0,2.4,0),yaw:0,fly:false,landing:false,vy:0,speed:0,ward:0,d:nul
 const SKEY='drachenwelt.v1';let SAVE=null;
 const D=()=>SAVE.stall[SAVE.active];
 function newSave(dr){return{v:2,gold:20,fruit:3,bait:0,rep:{dorf:0,clan:0},stall:[dr],active:0,nextId:2,pos:[0,6],tod:.32,q:{},jobs:{},obst:{},book:{},ach:{},daily:{},boss:{},bio:[],stats:{wins:0,tames:0,obst:0,quests:0,ways:{},days:0,tourn:0},track:null,shinySeen:0}}
-function fix(s){if(!s)return null;s.scales??=0;s.scl??={};s.chest??={};s.eggs??=[];s.home??=null;s.wake??={};s.wakeT??={};s.ur??=0;return s}
+function fix(s){if(!s)return null;s.scales??=0;s.scl??={};s.chest??={};s.eggs??=[];s.home??=null;s.wake??={};s.wakeT??={};s.ur??=0;s.nest??={};return s}
 function migrate(s){if(!s)return null;if(s.v===2&&s.stall&&s.stall.length)return s;if(s.el&&s.lvl&&EL[s.el]){const n=newSave({id:1,name:s.name||EL[s.el].nm,el:s.el,lvl:s.lvl,xp:s.xp||0,hp:s.hp,sk:[0,0,0],look:null,shiny:0});n.pos=s.pos||[0,6];n.stats.wins=s.wins||0;return n}return null}
 function persist(){if(!SAVE)return;if(PL.d)SAVE.pos=[+PL.pos.x.toFixed(1),+PL.pos.z.toFixed(1)];SAVE.tod=G.tod;try{localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}}
 const maxHp=(dr=D())=>fighter({...dr,hp:null}).maxHp;
@@ -235,7 +235,7 @@ let worldReady=false;
 // Grafikstufen; lim = welche Abschnitte geladen werden (a²+b² ≤ lim), fr = Sichtweite für den Nebel
 const QS=[{n:'Niedrig',R:1,lim:2,fr:1,seg:20,pr:.75,dec:18,gc:40},{n:'Handy',R:2,lim:2,fr:1.45,seg:24,pr:1,dec:24,gc:70},{n:'Mittel',R:2,lim:6,fr:2,seg:28,pr:1,dec:28,gc:110},{n:'Hoch',R:3,lim:12,fr:3,seg:36,pr:1.6,dec:36,gc:190}];const G_q=()=>G.q??2;
 function buildWorld(){if(worldReady)return;initNoise();decorGeos();W.tmat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95});W.dmat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9});natMats();
- W.flat=[{x:0,z:0,h:2.4,r:8,R:18},{x:PADC.x,z:PADC.z,h:2.4,r:10,R:16}];for(const v of VIL){const c=cellOf(v.cell[0],v.cell[1]),x=c.x+v.off[0],z=c.z+v.off[1];W.flat.push({x,z,h:Math.max(2.6,rawSamp(x,z).h),r:17,R:32})}
+ W.flat=[{x:0,z:0,h:2.4,r:21,R:32},{x:PADC.x,z:PADC.z,h:2.4,r:10,R:16}];for(const v of VIL){const c=cellOf(v.cell[0],v.cell[1]),x=c.x+v.off[0],z=c.z+v.off[1];W.flat.push({x,z,h:Math.max(2.6,rawSamp(x,z).h),r:17,R:32})}
  for(const b of BOSS){const c=cellOf(b.cell[0],b.cell[1]),x=c.x+b.off[0],z=c.z+b.off[1];W.flat.push({x,z,h:Math.max(2.6,rawSamp(x,z).h),r:12,R:22})}
  buildStructures();buildStall();worldReady=true}
 function setQuality(q,regen){G.q=q;const Q=QS[q];W.R=Q.R;W.lim=Q.lim;W.seg=Q.seg;W.dec=Q.dec;renderer.setPixelRatio(Math.min(devicePixelRatio,Q.pr));renderer.shadowMap.enabled=q===3;sun.castShadow=q===3;
@@ -243,7 +243,7 @@ function setQuality(q,regen){G.q=q;const Q=QS[q];W.R=Q.R;W.lim=Q.lim;W.seg=Q.seg
  try{localStorage.setItem('drachenwelt.q2',q)}catch(e){}
  if(regen&&worldReady){for(const ch of W.chunks.values())disposeChunk(ch);W.chunks.clear();manageChunks(PL.pos.x,PL.pos.z,true)}resize()}
 function placePlayerDragon(){if(PL.d)PL.d.dispose();const dr=D();PL.d=new Dragon(dr.el,stageOf(dr.lvl),11+dr.id,{look:dr.look,shiny:dr.shiny,leg:dr.leg,scale:dr.leg?1.1:1});scene.add(PL.d.root);if(!PL.sh)PL.sh=mkShadow();PL.d.root.position.copy(PL.pos);PL.d.root.rotation.y=PL.yaw}
-function enterWorld(){buildWorld();G.tod=SAVE.tod??.32;PL.pos.set(SAVE.pos[0],0,SAVE.pos[1]);PL.fly=false;PL.landing=false;PL.speed=0;PL.ward=2;manageChunks(PL.pos.x,PL.pos.z,true);PL.pos.y=Math.max(gh(PL.pos.x,PL.pos.z),WATER);placePlayerDragon();
+function enterWorld(){buildWorld();buildNestUp();G.tod=SAVE.tod??.32;PL.pos.set(SAVE.pos[0],0,SAVE.pos[1]);PL.fly=false;PL.landing=false;PL.speed=0;PL.ward=2;manageChunks(PL.pos.x,PL.pos.z,true);PL.pos.y=Math.max(gh(PL.pos.x,PL.pos.z),WATER);placePlayerDragon();
  for(const dr of SAVE.stall)if(dr.hp==null)dr.hp=maxHp(dr);for(const id in QPOS)siteMesh(id);updLairs(true);
  G.mode='explore';G.paused=false;show('hud');hudUpdate(true);camera.position.copy(PL.pos.clone().add(V(-Math.sin(PL.yaw)*12,8,-Math.cos(PL.yaw)*12)));persist()}
 const keys=new Set(),joy={x:0,y:0,id:null},hold={up:0,dn:0};
@@ -334,8 +334,9 @@ function nearest(){if(STAR.t>0)return{k:'star',t:'Sternschnuppe! Schnell etwas w
  for(const st of STALLS){const d=Math.hypot(st.x-P.x,st.z-P.z);if(d<6)c(d,{k:'stall',t:st.n+': Drachen wechseln'})}
  for(const g of BUILT.values()){const s=g.userData.site;if(s.t!=='sleep')continue;const d=Math.hypot(s.x-P.x,s.z-P.z);if(d<5)c(d,{k:'sleep',s,t:s.n+': ausruhen'})}
  if(MERCH.o){const d=Math.hypot(MERCH.o.x-P.x,MERCH.o.z-P.z);if(d<5)c(d,{k:'merch',t:'Wandernder Händler: handeln'})}
+ {const d=Math.hypot(P.x,P.z);if(d<5)c(d+1,{k:'nest',t:'Nest ausbauen'})}for(const u of NESTUP){if(!SAVE.nest[u.id]||!u.act)continue;const d=Math.hypot(u.pos[0]-P.x,u.pos[1]-P.z);if(d<u.ar)c(d,{k:'nup',u,t:u.act})}
  return best}
-function interact(){const n=PL.near;if(!n||G.mode!=='explore'||G.paused)return;AU.init();if(n.k==='npc')talk(n.v);else if(n.k==='site')siteDlg(n.id);else if(n.k==='lair')lairDlg(n.L);else if(n.k==='obst')obstUse(n.o,n.ch);else if(n.k==='stall')panStall();else if(n.k==='sleep')sleepDlg(n.s);else if(n.k==='chest')openChest(n.o,n.ch);else if(n.k==='merch')merchDlg();else if(n.k==='star')wishDlg()}
+function interact(){const n=PL.near;if(!n||G.mode!=='explore'||G.paused)return;AU.init();if(n.k==='npc')talk(n.v);else if(n.k==='site')siteDlg(n.id);else if(n.k==='lair')lairDlg(n.L);else if(n.k==='obst')obstUse(n.o,n.ch);else if(n.k==='stall')panStall();else if(n.k==='sleep')sleepDlg(n.s);else if(n.k==='chest')openChest(n.o,n.ch);else if(n.k==='merch')merchDlg();else if(n.k==='star')wishDlg();else if(n.k==='nest')panNest();else if(n.k==='nup')u_act(n.u)}
 function dlg(title,html,btns){G.paused=true;$('dT').textContent=title;$('dX').innerHTML=html;$('dB').innerHTML='';for(const b of btns){const e=document.createElement('button');e.textContent=b.t;if(b.cls)e.className=b.cls;if(b.dis)e.disabled=true;e.onclick=()=>{AU.click();ov('dlg',false);if(G.mode==='explore'&&!$('pan').classList.contains('on'))G.paused=false;b.fn&&b.fn()};$('dB').append(e)}ov('dlg',true)}
 const repName=v=>v>=50?'Held':v>=25?'Freund':v>=10?'Bekannter':'Fremder';
 function needOk(n){if(!n)return true;if(n.fruit)return SAVE.fruit>=n.fruit;if(n.gold)return SAVE.gold>=n.gold;if(n.clan)return SAVE.rep.clan>=n.clan;if(n.dorf)return SAVE.rep.dorf>=n.dorf;return true}
@@ -363,7 +364,7 @@ function lairDlg(L){if(SAVE.boss[L.el])return wakeDlg(L);dlg('Hort: '+L.n,'<p>Hi
 async function obstUse(o,ch){const T=OBST[o.type],el=D().el;if(!T.els.includes(el))return dlg(T.n,'<p>Hier kommst du nur mit einem '+T.els.map(e=>EL[e].n+'drachen').join(' oder ')+' weiter. Wechsle im Drachen-Stall den Drachen – oder zähme einen passenden.</p>',[{t:'Verstanden',cls:'pri'}]);
  await kraftAnim({x:o.x,y:o.m.position.y,z:o.z},el);o.m.removeFromParent();ch.ob.splice(ch.ob.indexOf(o),1);SAVE.obst[o.key]=1;SAVE.stats.obst++;if(SAVE.stats.obst>=5)ach('hind5');
  const g=10+5*o.lvl+Math.floor(Math.random()*15),fr=Math.random()<.35,ups=giveXp(D(),15*o.lvl+10);SAVE.gold+=g;if(fr)SAVE.fruit++;fx.burst('gold',V(o.x,o.m.position.y+1.5,o.z),40,1.4);AU.coin();toast('Schatz gefunden: '+g+' Gold'+(fr?' und eine Drachenfrucht':''));hudUpdate(true);persist();if(ups)evolveCheck()}
-function giveXp(dr,x){dr.xp+=x;let ups=0;while(dr.xp>=xpNeed(dr.lvl)){dr.xp-=xpNeed(dr.lvl);dr.lvl++;ups++}if(ups){dr.hp=Math.min(maxHp(dr),dr.hp+Math.round(maxHp(dr)*.35));toast(dr.name+' erreicht Level '+dr.lvl+(skillPts(dr)>0?' – neuer Fähigkeitspunkt!':''))}checkStallAch();return ups}
+function giveXp(dr,x,quiet){dr.xp+=x;let ups=0;while(dr.xp>=xpNeed(dr.lvl)){dr.xp-=xpNeed(dr.lvl);dr.lvl++;ups++}if(ups){dr.hp=Math.min(maxHp(dr),dr.hp+Math.round(maxHp(dr)*.35));if(!quiet)toast(dr.name+' erreicht Level '+dr.lvl+(skillPts(dr)>0?' – neuer Fähigkeitspunkt!':''))}checkStallAch();return ups}
 async function evolveCheck(){const dr=D(),ns=stageOf(dr.lvl);if(PL.d&&ns!==PL.d.stage){fx.ring(PL.pos,EL[dr.el].glow,PL.d.len);fx.burst(dr.el,PL.d.chest(),60,1.6);AU.el(dr.el,1);await wait(500);placePlayerDragon();PL.d.play('roar',1.6);AU.roar(PL.d);toast(dr.name+' wächst: '+STAGE_N[ns]+'!');bookMark(dr.el,ns,'t')}hudUpdate(true)}
 function compass(){const tr=SAVE.track;let tx,tz,n;if(!tr){$('comp').style.display='none';return}const[k,id]=tr.split(':');
  if(k==='q'){const Q=QPOS[id];if(!Q)return;tx=Q.x;tz=Q.z;n=Q.q.t}else if(k==='v'){const v=VPOS.find(x=>x.id===id);tx=v.x;tz=v.z;n=v.n}else if(k==='b'){const L=LAIR.find(x=>x.el===id);tx=L.x;tz=L.z;n='Hort: '+L.n}else if(k==='nest'){tx=0;tz=0;n='Nest'}else if(k==='st'){const o=nearestOf(STALLS);tx=o.x;tz=o.z;n=o.n}else if(k==='home'){const h=SAVE.home||[0,0];tx=h[0];tz=h[1];n='Rückkehrpunkt'}
@@ -440,13 +441,13 @@ BT.play=async function(ev){for(const x of ev){const d=x.w&&this.dr(x.w),top=()=>
  bhud()};
 function result(title,html,btns){return new Promise(r=>{$('rT').textContent=title;$('rX').innerHTML=html;$('rB').innerHTML='';for(const b of btns){const e=document.createElement('button');e.textContent=b.t;if(b.cls)e.className=b.cls;e.onclick=()=>{AU.click();ov('res',false);r(b.v)};$('rB').append(e)}ov('res',true)})}
 BT.end=async function(res){const w=this.w,o=this.o,pd=PL.d,dr=D();this.on=false;dr.hp=Math.max(1,this.pf.hp);let txt='',ttl='',joined=null;
- if(res==='win'){const ef=this.ef,mul=o.kind==='boss'?3:o.kind==='turnier'?1.3:1,gain=Math.round(18*ef.lvl*(ef.lvl>=dr.lvl?1.25:1)*(w.alpha?1.6:1)*mul),gold=Math.round((5+3*ef.lvl)*mul*(o.kind==='boss'?4:1));
-  SAVE.gold+=gold;SAVE.stats.wins++;const ups=giveXp(dr,gain);bookMark(ef.el,w.d.stage,'b');
+ if(res==='win'){let ef=this.ef,mul=o.kind==='boss'?3:o.kind==='turnier'?1.3:1,gain=Math.round(18*ef.lvl*(ef.lvl>=dr.lvl?1.25:1)*(w.alpha?1.6:1)*mul),gold=Math.round((5+3*ef.lvl)*mul*(o.kind==='boss'?4:1));if(o.kind==='training'){gain=Math.round(gain*.6)}
+  if(o.kind==='training')gold=0;SAVE.gold+=gold;SAVE.stats.wins++;const ups=giveXp(dr,gain);if(SAVE.nest.train){let n=0;for(const s of SAVE.stall)if(s!==dr){if(giveXp(s,Math.round(gain/3),1))n++}if(n)toast(n+(n>1?' Drachen':' Drache')+' im Stall '+(n>1?'steigen':'steigt')+' durch das Training auf')}bookMark(ef.el,w.d.stage,'b');
   const nw=SAVE.stats.wins;ach('sieg1');if(nw>=10)ach('sieg10');if(nw>=50)ach('sieg50');if(nw>=150)ach('sieg150');if(w.alpha)ach('alpha');if(this.swapped)ach('wechsel');if(!CTX.day)ach('nacht');if(['gewitter','schnee','sandsturm'].includes(CTX.wx))ach('wetter');
   for(const j of Object.values(SAVE.jobs))if(j.el===ef.el&&j.have<j.n)j.have++;
   ttl=o.kind==='boss'?'Der Hort ist dein!':'Sieg!';txt='+'+gain+' Erfahrung · +'+gold+' Gold.'+(ups?' '+esc(dr.name)+' erreicht Level '+dr.lvl+'!':'')+(stageOf(dr.lvl)>pd.stage?' Etwas verändert sich …':'');
-  if(o.wake){const first=!SAVE.wake[w.el];SAVE.wake[w.el]=(SAVE.wake[w.el]||0)+1;SAVE.wakeT[w.el]=today();SAVE.ur+=first?3:1;txt+=first?' Dazu 3 Urschuppen und ein Boss-Ei!':' Dazu eine Urschuppe.';if(first)setTimeout(()=>giveEgg(w.el,{leg:1}),1800);ach('erwacht1');if(BOSS.every(b=>SAVE.wake[b.el]))ach('erwacht8')}
-  else if(o.kind==='boss'){SAVE.boss[w.el]=1;SAVE.fruit+=3;txt+=' Dazu drei Drachenfrüchte und eine legendäre Sammelkarte.';ach('boss1');if(Object.keys(SAVE.boss).length>=8){ach('boss8');txt+=' Die Erde bebt … die Urdrachen erwachen in ihren Horten!'}}
+  if(o.wake){const first=!SAVE.wake[w.el];SAVE.wake[w.el]=(SAVE.wake[w.el]||0)+1;SAVE.wakeT[w.el]=today();SAVE.ur+=first?3:1;txt+=first?' Dazu 3 Urschuppen und ein Boss-Ei!':' Dazu eine Urschuppe.';if(first)setTimeout(()=>giveEgg(w.el,{leg:1}),1800);ach('erwacht1');if(BOSS.every(b=>SAVE.wake[b.el]))ach('erwacht8');buildNestUp()}
+  else if(o.kind==='boss'){SAVE.boss[w.el]=1;SAVE.fruit+=3;txt+=' Dazu drei Drachenfrüchte und eine legendäre Sammelkarte.';ach('boss1');buildNestUp();if(Object.keys(SAVE.boss).length>=8){ach('boss8');txt+=' Die Erde bebt … die Urdrachen erwachen in ihren Horten!'}}
   if(o.kind==='wild'){DEF.set(w.key,performance.now()+120000);let ch=.3+(SAVE.bait?.25:0)+Math.min(.2,SAVE.rep.clan*.01);if(w.alpha)ch*=.5;if(w.shiny)ch=Math.max(ch,.5);if(SAVE.bait)SAVE.bait--;if(Math.random()<ch&&SAVE.stall.length<12)joined=w}}
  else if(res==='lose'){dr.hp=Math.round(maxHp()*.3);ttl='Niederlage';txt=esc(dr.name)+' ist erschöpft und zieht sich zurück. Mit etwas Ruhe – oder am Nest – kommen die Kräfte zurück.';if(o.w)o.w.ward=8}
  else if(o.w)o.w.ward=6;
@@ -481,7 +482,7 @@ function openPan(title,html){$('pT').textContent=title;$('pB').innerHTML=html;$(
 function closePan(){ov('pan',false);if(G.mode==='explore'&&!$('dlg').classList.contains('on'))G.paused=false;G.panel=null}
 const dot=el=>'<i class="eb" style="background:'+EL[el].glow+'"></i>';
 function panStall(){G.panel=panStall;const rows=SAVE.stall.map((dr,i)=>{const mx=maxHp(dr),act=i===SAVE.active;return '<div class="srow2'+(act?' act':'')+'"><div><b>'+dot(dr.el)+esc(dr.name)+(dr.shiny?' ✦':'')+(dr.leg?' ♛':'')+'</b><small>'+(dr.leg?'legendärer ':'')+EL[dr.el].n+'drache · Lv '+dr.lvl+' · '+STAGE_N[stageOf(dr.lvl)]+(skillPts(dr)?' · '+skillPts(dr)+' Punkte frei':'')+'</small><div class="bar hp sm"><i style="width:'+(dr.hp/mx*100)+'%"></i></div></div><div class="sbtn">'+(act?'<span class="chip">Aktiv</span>':'<button data-a="sw" data-v="'+i+'">Wählen</button>')+'<button data-a="card" data-v="'+i+'">Karte</button><button data-a="code" data-v="'+i+'">Code</button><button data-a="ren" data-v="'+i+'">Name</button>'+(act?'':'<button data-a="rel" data-v="'+i+'">Freilassen</button>')+'</div></div>'}).join('');
- const eg=SAVE.eggs.map(e=>'<div class="srow2"><div><b>'+dot(e.el)+(e.leg?'Boss-Ei ('+EL[e.el].n+') ♛':EL[e.el].n+'-Drachenei')+'</b><small>schlüpft nach 5 gewonnenen Kämpfen · '+Math.min(5,e.w)+' von 5</small></div></div>').join('');
+ const eg=SAVE.eggs.map(e=>'<div class="srow2"><div><b>'+dot(e.el)+(e.leg?'Boss-Ei ('+EL[e.el].n+') ♛':EL[e.el].n+'-Drachenei')+'</b><small>schlüpft nach '+eggNeed()+' gewonnenen Kämpfen · '+Math.min(eggNeed(),e.w)+' von '+eggNeed()+'</small></div></div>').join('');
  openPan('Drachen-Stall ('+SAVE.stall.length+' von 12)','<p class="note">Mit <b>Wählen</b> wechselst du, welcher Drache mit dir unterwegs ist – das geht hier jederzeit, über den Knopf „Drachen“ oben rechts oder an einem Stall (am Nest und in jedem Dorf, Zeichen „S“). Im Kampf hilft „Drachen wechseln“. Die anderen Drachen warten im Gehege neben dem Nest und erholen sich langsam.</p>'+rows+eg+'<div class="pfoot2"><button data-a="trk" data-v="st">Weg zum nächsten Stall</button><button data-a="import" class="pri">Drachen-Code eingeben</button></div>')}
 function panSkills(){G.panel=panSkills;const dr=D(),pts=skillPts(dr),sk=dr.sk||(dr.sk=[0,0,0]),nearNest=Math.hypot(PL.pos.x,PL.pos.z)<10;
  const cols=[0,1,2].map(p=>'<div class="tcol"><h3>'+PATHS[dr.el][p]+'</h3>'+TREE[p].map((n,t)=>{const own=t<sk[p],nxt=t===sk[p],why=nxt?canBuy(dr,p):'';return '<div class="node'+(own?' own':nxt?' nxt':'')+'"><small>Stufe '+(t+1)+' · ab Lv '+TIER_LVL[t]+' · '+n.c+' Punkt'+(n.c>1?'e':'')+'</small><span>'+esc(n.t(dr.el))+'</span>'+(nxt?'<button data-a="buy" data-v="'+p+'"'+(why?' disabled':'')+'>'+(why==='lvl'?'ab Level '+TIER_LVL[t]:why==='pts'?'zu wenig Punkte':'Freischalten')+'</button>':'')+'</div>'}).join('')+'</div>').join('');
@@ -784,9 +785,9 @@ function starTick(dt){if(STAR.m){STAR.lt+=dt;STAR.m.position.addScaledVector(STA
  if(STAR.t>0)STAR.t-=dt;if(!CTX.day&&G.mode==='explore'){STAR.cool-=dt;if(STAR.cool<=0){STAR.cool=60+Math.random()*80;if(Math.random()<.65){shootStar();toast('Eine Sternschnuppe! Schnell etwas wünschen!')}}}}
 function wishDlg(){STAR.t=0;ach('stern');dlg('Sternschnuppe','<p>Schnell, wünsch dir etwas!</p>',[{t:'Erfahrung für '+D().name,cls:'pri',fn:()=>{const ups=giveXp(D(),Math.round(xpNeed(D().lvl)*.4));toast('Dein Wunsch geht in Erfüllung: Erfahrung!');hudUpdate(true);if(ups)evolveCheck();persist()}},
  {t:'Gold',fn:()=>{const g=40+D().lvl*6;SAVE.gold+=g;AU.coin();toast('Dein Wunsch geht in Erfüllung: +'+g+' Gold');hudUpdate(true);persist()}},{t:'Glück beim Zähmen (2 Lockfrüchte)',fn:()=>{SAVE.bait+=2;toast('Dein Wunsch geht in Erfüllung: 2 Lockfrüchte');persist()}}])}
-function giveEgg(el,o={}){el=el||ELS[Math.floor(Math.random()*8)];SAVE.eggs.push({el,w:0,leg:o.leg?1:0});toast(o.leg?'Du hast ein legendäres Boss-Ei ('+EL[el].n+')! Es schlüpft nach 5 gewonnenen Kämpfen.':'Du hast ein '+EL[el].n+'-Drachenei! Es schlüpft nach 5 gewonnenen Kämpfen.');persist()}
-function eggTick(){if(!SAVE.eggs.length)return;for(const e of SAVE.eggs)e.w++;const ready=SAVE.eggs.find(e=>e.w>=5);if(!ready)return;if(SAVE.stall.length>=12){toast('Ein Ei will schlüpfen, aber dein Stall ist voll');return}SAVE.eggs.splice(SAVE.eggs.indexOf(ready),1);setTimeout(()=>hatch(ready.el,ready.leg),700)}
-function hatch(el,leg){const shiny=!leg&&Math.random()<.08?1:0,lvl=leg?Math.max(10,Math.floor(D().lvl*.8)):Math.max(1,Math.floor(D().lvl/2)),n={id:SAVE.nextId++,name:leg?LEGN[el]:EL[el].nm+' '+(SAVE.stall.filter(s=>s.el===el).length+1),el,lvl,xp:0,hp:null,sk:[0,0,0],look:null,shiny};if(leg)n.leg=1;n.hp=maxHp(n);SAVE.stall.push(n);if(leg)ach('legende');
+function giveEgg(el,o={}){el=el||ELS[Math.floor(Math.random()*8)];SAVE.eggs.push({el,w:0,leg:o.leg?1:0});buildNestUp();toast(o.leg?'Du hast ein legendäres Boss-Ei ('+EL[el].n+')! Es schlüpft nach 5 gewonnenen Kämpfen.':'Du hast ein '+EL[el].n+'-Drachenei! Es schlüpft nach 5 gewonnenen Kämpfen.');persist()}
+function eggTick(){if(!SAVE.eggs.length)return;for(const e of SAVE.eggs)e.w++;const ready=SAVE.eggs.find(e=>e.w>=eggNeed());if(!ready)return;if(SAVE.stall.length>=12){toast('Ein Ei will schlüpfen, aber dein Stall ist voll');return}SAVE.eggs.splice(SAVE.eggs.indexOf(ready),1);setTimeout(()=>hatch(ready.el,ready.leg),700)}
+function hatch(el,leg){const shiny=!leg&&Math.random()<.08?1:0,lvl=leg?Math.max(10,Math.floor(D().lvl*.8)):Math.max(1,Math.floor(D().lvl/2)),n={id:SAVE.nextId++,name:leg?LEGN[el]:EL[el].nm+' '+(SAVE.stall.filter(s=>s.el===el).length+1),el,lvl,xp:0,hp:null,sk:[0,0,0],look:null,shiny};if(leg)n.leg=1;n.hp=maxHp(n);SAVE.stall.push(n);if(leg)ach('legende');buildNestUp();
  bookMark(el,stageOf(lvl),'t');ach('ei');checkStallAch();AU.fanfare();fx.burst(el,PL.d.chest(),50,1.4);persist();
  dlg('Ein Ei schlüpft!','<p>Aus dem Ei krabbelt ein '+(leg?'legendärer ':shiny?'schillernder ':'')+EL[el].n+'drache (Lv '+lvl+').'+(leg?' Legendäre Drachen haben mehr Lebenspunkte, Angriff und Abwehr.':'')+' Wie soll er heißen?</p><input id="hatchName" maxlength="14" value="'+esc(n.name)+'">',[{t:'Willkommen!',cls:'pri',fn:()=>{const v=$('hatchName').value.trim();if(v)n.name=v.slice(0,14);persist();refreshPaddock();toast(n.name+' wohnt jetzt in deinem Stall')}}])}
 function shop(v){const job=SAVE.jobs[v.id],disc=Math.min(8,Math.floor(SAVE.rep.dorf/10)*2),pf=20-disc,pb=35-disc,L=BIO[argmax(samp(v.x,v.z).w)].wild;
@@ -800,14 +801,53 @@ function scaleTrade(v){const t=(n,txt,f)=>({t:n+' Schuppen → '+txt,dis:SAVE.sc
 
 /* ---- gemeinsamer Takt für die neuen Dinge ---- */
 let wt2=0;
+/* ---- Paket 24: Nest ausbauen ---- */
+const NESTUP=[
+ {id:'pool',n:'Heilbecken',d:'Wer hineinsteigt, wird sofort geheilt – zusammen mit allen Drachen im Stall. Im Stall erholen sich Drachen doppelt so schnell.',cost:{g:250,s:8,u:0},pos:[-9,-14]},
+ {id:'train',n:'Trainingsplatz',d:'Die Drachen im Stall lernen mit: Sie bekommen ein Drittel der Erfahrung aus jedem Sieg. Dazu Übungskämpfe gegen einen Golem.',cost:{g:400,s:15,u:0},pos:[8,-15],act:'Trainingsplatz: Übungskampf',ar:6},
+ {id:'tro',n:'Trophäenhalle',d:'Jeder besiegte Bossdrache bekommt einen leuchtenden Kristall, jeder erwachte eine goldene Krone.',cost:{g:600,s:20,u:1},pos:[-15,9],act:'Trophäenhalle ansehen',ar:6},
+ {id:'brut',n:'Brutstätte',d:'Eier schlüpfen schon nach 3 Siegen. Hier kannst du zwei Drachen kreuzen.',cost:{g:800,s:25,u:3},pos:[-19,-3],act:'Brutstätte',ar:5}];
+const eggNeed=()=>SAVE&&SAVE.nest.brut?3:5;let NESTG=null,nestHealT=0;
+function buildNestUp(){if(NESTG){NESTG.traverse(o=>o.geometry&&o.geometry.dispose());NESTG.removeFromParent()}for(let i=STRUCT.length-1;i>=0;i--)if(STRUCT[i].nest)STRUCT.splice(i,1);
+ NESTG=new THREE.Group();scene.add(NESTG);if(!SAVE)return;const N=SAVE.nest,y=2.4,col=(x,z,r,top)=>STRUCT.push({x,z,r,top,nest:1,y:y});
+ if(N.pool){const[x,z]=NESTUP[0].pos,mb=new MB(mulberry(5));for(let k=0;k<14;k++){const a=k/14*TAU;mb.bipyr(V(x+Math.cos(a)*3.3,y,z+Math.sin(a)*3.3),V(Math.cos(a)*.3,1,Math.sin(a)*.3),.7+(k%3)*.25,.45,C(k%2?'#c9c2b4':'#e0dacb'),5)}
+  mb.loft([V(x,y-.5,z),V(x,y+.03,z)],3.1,3.1,C('#5a6a70'),{rad:14,up:new V3(0,0,1)});NESTG.add(mesh(mb));const w=new THREE.Mesh(new THREE.CylinderGeometry(2.95,2.95,.1,24),SPRW);w.position.set(x,y+.1,z);NESTG.add(w)}
+ if(N.train){const[x,z]=NESTUP[1].pos,mb=new MB(mulberry(6)),wood=C('#7a5232'),sack=C('#c9a86a');mb.loft([V(x,y-.3,z),V(x,y+.04,z)],4.6,4.6,C('#d8c08a'),{rad:16,up:new V3(0,0,1)});
+  for(const[dx,dz]of[[-1.8,0],[1.8,.6]]){const px=x+dx,pz=z+dz;mb.loft([V(px,y,pz),V(px,y+2.1,pz)],.12,.12,wood,{rad:5,up:new V3(0,0,1)});mb.box(V(px,y+1.6,pz),1.3,.12,.12,wood);mb.ell(V(px,y+1.15,pz),.42,.55,.42,sack,4,7);mb.ell(V(px,y+1.95,pz),.26,.26,.26,sack,3,6);col(px,pz,.55,2.3)}
+  mb.box(V(x,y+.5,z-3.6),2.4,1,.15,wood);for(let k=0;k<4;k++)mb.loft([V(x-.9+k*.6,y,z-3.4),V(x-.9+k*.6,y+1.4,z-3.4)],.04,.04,C('#a9a9b0'),{rad:4,up:new V3(0,0,1)});NESTG.add(mesh(mb))}
+ if(N.tro){const[x,z]=NESTUP[2].pos,mb=new MB(mulberry(7)),stone=C('#c9c2b4'),dark=C('#8f887c'),gm=new MB(mulberry(8)),gold=C('#ffd24a');mb.box(V(x,y+.2,z),9,.4,6.5,dark);
+  for(const sx of[-1,1])for(const sz of[-1,0,1]){const px=x+sx*4,pz=z+sz*2.8;mb.loft([V(px,y+.4,pz),V(px,y+4.2,pz)],.32,.32,stone,{rad:8,up:new V3(0,0,1)});col(px,pz,.4,4.4)}
+  mb.box(V(x,y+4.4,z),9.4,.35,7,stone);mb.loft([V(x,y+4.55,z),V(x,y+6.2,z)],[5.4,.1],[4.2,.1],C('#9a3b2a'),{rad:4,up:new V3(0,0,1),rot:Math.PI/4});
+  BOSS.forEach((b,i)=>{const px=x-3+(i%4)*2,pz=z+(i<4?-1.3:1.3);mb.box(V(px,y+.9,pz),.8,1,.8,stone);if(SAVE.boss[b.el])gm.bipyr(V(px,y+1.45,pz),Y,1,.28,C(EL[b.el].glow),5);if(SAVE.wake[b.el])for(let k=0;k<5;k++){const a=k/5*TAU;mb.cone(V(px+Math.cos(a)*.3,y+2.55,pz+Math.sin(a)*.3),Y,.3,.07,gold,4)}});
+  NESTG.add(mesh(mb));if(gm.p.length)NESTG.add(new THREE.Mesh(gm.geo(),MATS.glow))}
+ if(N.brut){const[x,z]=NESTUP[3].pos,mb=new MB(mulberry(9)),gm=new MB(mulberry(10));mb.ell(V(x,y+.15,z),2.4,.35,2.4,C('#c9a24a'),4,10);mb.ell(V(x,y+.3,z),1.7,.25,1.7,C('#a8822e'),3,9);
+  for(let k=0;k<10;k++){const a=k/10*TAU;mb.bipyr(V(x+Math.cos(a)*2.6,y,z+Math.sin(a)*2.6),Y,.6,.35,C('#5a4a40'),5);gm.ell(V(x+Math.cos(a)*2.6,y+.42,z+Math.sin(a)*2.6),.12,.08,.12,C(k%2?'#ff8a2a':'#ffc04a'),3,5)}
+  SAVE.eggs.slice(0,6).forEach((e,i)=>{const a=i/6*TAU+.4,ex=x+Math.cos(a)*.9,ez=z+Math.sin(a)*.9;mb.ell(V(ex,y+.6,ez),.3,.42,.3,C(EL[e.el].glow).lerp(C('#ffffff'),.35),4,8);if(e.leg)gm.ell(V(ex,y+.9,ez),.08,.08,.08,C('#ffd24a'),3,5)});
+  NESTG.add(mesh(mb));NESTG.add(new THREE.Mesh(gm.geo(),MATS.glow))}}
+function nestTick(dt){if(!SAVE.nest.pool)return;const[x,z]=NESTUP[0].pos;nestHealT-=dt;if(nestHealT>0||Math.hypot(PL.pos.x-x,PL.pos.z-z)>3.2||PL.fly)return;nestHealT=1;
+ let any=0;for(const s of SAVE.stall){const m=maxHp(s);if(s.hp<m){s.hp=m;any=1}}if(any){fx.burst('wasser',PL.d.chest(),30,1);AU.coin();toast('Das Heilbecken stärkt alle deine Drachen');hudUpdate(true)}}
+function canPay(c){return SAVE.gold>=c.g&&SAVE.scales>=c.s&&SAVE.ur>=c.u}
+const costTxt=c=>c.g+' Gold · '+c.s+' Schuppen'+(c.u?' · '+c.u+' Urschuppe'+(c.u>1?'n':''):'');
+function panNest(){G.panel=panNest;const rows=NESTUP.map(u=>{const has=SAVE.nest[u.id];return '<div class="srow2"><div><b>'+u.n+(has?' ✓':'')+'</b><small>'+u.d+(has?'':'<br>Kosten: '+costTxt(u.cost))+'</small></div><div class="sbtn">'+(has?'<span class="chip">gebaut</span>':'<button data-a="nbuild" data-v="'+u.id+'"'+(canPay(u.cost)?' class="pri"':' disabled')+'>Bauen</button>')+'</div></div>'}).join('');
+ openPan('Nest ausbauen','<p class="note">Du hast '+SAVE.gold+' Gold, '+SAVE.scales+' Schuppen und '+SAVE.ur+' Urschuppen. Urschuppen gibt es bei den erwachten Urdrachen.</p>'+rows)}
+function nestBuild(id){const u=NESTUP.find(x=>x.id===id);if(!u||SAVE.nest[id]||!canPay(u.cost))return;SAVE.gold-=u.cost.g;SAVE.scales-=u.cost.s;SAVE.ur-=u.cost.u;SAVE.nest[id]=1;buildNestUp();
+ fx.burst('stein',V(u.pos[0],3,u.pos[1]),50,2);AU.fanfare();toast(u.n+' ist fertig!');if(NESTUP.every(x=>SAVE.nest[x.id]))ach('nestvoll');else ach('nest1');hudUpdate(true);persist();panNest()}
+function u_act(u){if(u.id==='train')trainDlg();else if(u.id==='tro')panTro();else if(u.id==='brut')panBrut()}
+function trainDlg(){const lv=D().lvl;dlg('Trainingsplatz','<p>Ein Übungsgolem aus Stein stellt sich deinem Drachen (Lv '+lv+'). Übungskämpfe geben etwas weniger Erfahrung und kein Gold – verlieren kostet nichts.</p>',[{t:'Übungskampf',cls:'pri',fn:()=>BT.start({kind:'training',foe:{name:'Übungsgolem',el:['stein','eis','sand','feuer','wasser','sturm','blitz','schatten'][Math.floor(Math.random()*8)],lvl:lv,hpMul:.85,scale:.9}})},{t:'Später',fn:null}])}
+function panTro(){G.panel=panTro;const rows=BOSS.map(b=>'<div class="srow2"><div><b>'+dot(b.el)+esc(b.n)+(SAVE.wake[b.el]?' 👑':'')+'</b><small>'+(SAVE.boss[b.el]?'besiegt':'noch nicht besiegt')+(SAVE.wake[b.el]?' · erwacht '+SAVE.wake[b.el]+'× besiegt':'')+'</small></div></div>').join(''),legs=SAVE.stall.filter(d=>d.leg);
+ openPan('Trophäenhalle','<p class="note">'+SAVE.stats.wins+' Siege · '+Object.keys(SAVE.ach||{}).length+' Erfolge · '+SAVE.stall.length+' Drachen im Stall'+(legs.length?' · legendär: '+legs.map(d=>esc(d.name)).join(', '):'')+'</p>'+rows)}
+function panBrut(){G.panel=panBrut;const eg=SAVE.eggs.map(e=>'<div class="srow2"><div><b>'+dot(e.el)+(e.leg?'Boss-Ei ('+EL[e.el].n+') ♛':EL[e.el].n+'-Drachenei')+'</b><small>'+Math.min(eggNeed(),e.w)+' von '+eggNeed()+' Siegen</small></div></div>').join('')||'<p>Gerade liegt kein Ei in der Brutstätte.</p>';
+ openPan('Brutstätte','<p class="note">Eier schlüpfen hier schon nach 3 gewonnenen Kämpfen.</p>'+eg)}
 function worldTick(dt){wt2-=dt;if(wt2<=0){wt2=.5;manageCritters();manageSites();refreshPaddock()}
  for(const c of CRITS)if(Math.abs(c.pos.x-PL.pos.x)<90&&Math.abs(c.pos.z-PL.pos.z)<90)c.update(dt);
  updPaddock(dt);siteTick(dt);scaleTick(dt);merchTick(dt);starTick(dt);
  for(const s of STALLS)s.spr.visible=Math.hypot(s.x-PL.pos.x,s.z-PL.pos.z)<90;
- G.regT=(G.regT||0)+dt;if(G.regT>1){for(const s of SAVE.stall){if(s===D())continue;const m=maxHp(s);if(s.hp<m)s.hp=Math.min(m,s.hp+m*.02*G.regT)}G.regT=0}}
+ G.regT=(G.regT||0)+dt;if(G.regT>1){for(const s of SAVE.stall){if(s===D())continue;const m=maxHp(s);if(s.hp<m)s.hp=Math.min(m,s.hp+m*.02*(SAVE.nest.pool?2:1)*G.regT)}G.regT=0}
+ nestTick(dt)}
 
 /* ================= Klick-Verteilung ================= */
 const A={
+ nbuild:v=>nestBuild(v),
  sw:v=>{SAVE.active=+v;placePlayerDragon();hudUpdate(true);persist();panStall();toast(D().name+' ist jetzt unterwegs')},
  card:v=>showCard(SAVE.stall[+v]),code:v=>panCode(+v),import:()=>panImport(),
  ren:v=>{const dr=SAVE.stall[+v];dlg('Neuer Name','<input id="renIn" maxlength="14" value="'+esc(dr.name)+'">',[{t:'Speichern',cls:'pri',fn:()=>{const n=$('renIn').value.trim();if(n)dr.name=n.slice(0,14);hudUpdate(true);persist();panStall()}},{t:'Abbrechen',fn:()=>panStall()}])},
@@ -882,7 +922,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{G.lost=false;$(
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});addEventListener('pagehide',()=>persist());
 
 /* ================= Test-Schnittstelle ================= */
-window.DW={loseGL(){const x=renderer.getContext().getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),800)},scene,camera,renderer,ghosts:()=>GHOST.size,solidPush,CRITS,SITES,BUILT,sitesNear,MERCH,spawnMerch,shootStar,STAR,giveEgg,hatch,PAD,STALLS,swapOpts,returnHome,snapshot,VERSION,G,PL,W,BT,SD,WILD,LAIR,VPOS,QPOS,EL,MOVES,BAL,CTX,simulate,fighter,get save(){return SAVE},setQuality,gh,samp,showCard,panStall,panSkills,panQuests,panBook,panAch,panMap,panMore,toEdit,interact,
+window.DW={nestBuild,buildNestUp,panNest,trainDlg,panTro,panBrut,loseGL(){const x=renderer.getContext().getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),800)},scene,camera,renderer,ghosts:()=>GHOST.size,solidPush,CRITS,SITES,BUILT,sitesNear,MERCH,spawnMerch,shootStar,STAR,giveEgg,hatch,PAD,STALLS,swapOpts,returnHome,snapshot,VERSION,G,PL,W,BT,SD,WILD,LAIR,VPOS,QPOS,EL,MOVES,BAL,CTX,simulate,fighter,get save(){return SAVE},setQuality,gh,samp,showCard,panStall,panSkills,panQuests,panBook,panAch,panMap,panMore,toEdit,interact,
  battle(el='eis',lvl=1){const a=PL.yaw,s={key:'test'+Math.random(),ck:Math.floor(PL.pos.x/CH)+','+Math.floor(PL.pos.z/CH),el,lvl,alpha:false,x:PL.pos.x+Math.sin(a)*6,z:PL.pos.z+Math.cos(a)*6,seed:42};addWild(s);BT.start({w:WILD[WILD.length-1],kind:'wild'})},
  tp(x,z){PL.pos.set(x,0,z);manageChunks(x,z,true);PL.pos.y=Math.max(gh(x,z),WATER);updLairs()},setLevel(l){const dr=D();dr.lvl=l;dr.xp=0;dr.hp=maxHp();placePlayerDragon();hudUpdate(true)},setTod(t){G.tod=t},setWx(w){G.wx=w;CTX.wx=w},
  give(o){Object.assign(SAVE,o);hudUpdate(true)},addDragon(el,lvl){const n={id:SAVE.nextId++,name:EL[el].nm,el,lvl,xp:0,hp:null,sk:[0,0,0],look:null,shiny:0};n.hp=maxHp(n);SAVE.stall.push(n);return n}};

@@ -9,6 +9,14 @@ Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren�
 - **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · T Drachen wechseln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4, 5 für eine Drachenfrucht, 6 zum Wechseln
 - **Handy:** Joystick links, Knöpfe rechts, Wischen dreht die Kamera, der orange Knopf unten zum Sprechen und Handeln
 
+## Version 1.4.0 – Paket 24: Nest ausbauen
+Am Nest gibt es „Nest ausbauen“ (der Platz um das Nest ist dafür größer und eben). Vier Bauten, bezahlt mit Gold, Schuppen und Urschuppen:
+- **Heilbecken** (250 Gold, 8 Schuppen): Hineinsteigen heilt sofort alle Drachen; im Stall erholen sie sich doppelt so schnell.
+- **Trainingsplatz** (400 Gold, 15 Schuppen): Die Drachen im Stall bekommen ein Drittel der Erfahrung aus jedem Sieg. Übungskämpfe gegen einen Golem mit zufälligem Element (weniger Erfahrung, kein Gold, Verlieren kostet nichts).
+- **Trophäenhalle** (600 Gold, 20 Schuppen, 1 Urschuppe): Säulenhalle mit acht Sockeln – leuchtender Kristall für jeden besiegten Boss, goldene Krone für jeden erwachten. Übersicht über Siege, Erfolge und legendäre Drachen.
+- **Brutstätte** (800 Gold, 25 Schuppen, 3 Urschuppen): Eier liegen sichtbar im Strohnest und schlüpfen schon nach 3 Siegen. Grundlage für die Drachenzucht.
+- 2 neue Erfolge (37 insgesamt): Baumeister, Drachenburg.
+
 ## Version 1.3.0 – Paket 23: Rückkehr der Urdrachen
 - Sind alle acht Bossdrachen besiegt, erwachen sie in ihren Horten in einer Urzeit-Gestalt (lila Schild „Erwacht“, größer, leuchtend). Stufe: 3 über deinem Drachen (mindestens Boss-Stufe + 5), 2,6-fache Lebenspunkte, 1,25-facher Angriff. Simulation: ein gleich starker Drache gewinnt allein etwa 4 von 10 Kämpfen – Wechseln und Früchte sind gefragt.
 - **Zweite Gestalt:** Bei halben Lebenspunkten verwandelt sich der Urdrache, heilt sich ein wenig und wechselt das Element (Wasser→Eis, Sand→Stein, Feuer→Blitz, Eis→Sturm, Blitz→Feuer, Sturm→Schatten, Stein→Sand, Schatten→Feuer).
