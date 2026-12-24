@@ -4,7 +4,7 @@ import {TAU,clamp,lerp,sstep,angLerp,wait,mulberry,hash2,hashStr,makeNoise,fbm,r
 import {ELS,EL,MOVES,EFFTXT,STAGE_N,stageOf,xpNeed,tm,PATHS,TREE,TIER_LVL,skillPts,canBuy,autoSkills,PAL,HORNS,SPIKES,TIPS,PATS,lookDelta,CTX,WX,envText,BAL,fighter,mv,usable,round,act,endRound,aiPick,simulate,encodeDragon,decodeDragon,BIOME_EL,VIL,QUESTS,WAYREW,BOSS,OBST,BIOME_OBST,DAILY_RULES,ACH,WAKE,LEGN,WAKE_HP,WAKE_ATK,hybName,hybKey,HYB_N,speciesName,ITEMS,ITEM_COST,SLOT_N,eqBonus} from './data.js';
 import {V3,V,Y,C,MB,DOT,SHT,Dragon,FX,AU} from './dragon.js';
 import {buildNature,WIND,windMat} from './nature.js';
-const VERSION='1.6.0';
+const VERSION='1.7.0';
 const $=id=>document.getElementById(id),_t=new V3();
 
 /* ================= Renderer, Szene, Himmel ================= */
@@ -217,7 +217,7 @@ const PL={pos:V(0,2.4,0),yaw:0,fly:false,landing:false,vy:0,speed:0,ward:0,d:nul
 const SKEY='drachenwelt.v1';let SAVE=null;
 const D=()=>SAVE.stall[SAVE.active];
 function newSave(dr){return{v:2,gold:20,fruit:3,bait:0,rep:{dorf:0,clan:0},stall:[dr],active:0,nextId:2,pos:[0,6],tod:.32,q:{},jobs:{},obst:{},book:{},ach:{},daily:{},boss:{},bio:[],stats:{wins:0,tames:0,obst:0,quests:0,ways:{},days:0,tourn:0},track:null,shinySeen:0}}
-function fix(s){if(!s)return null;s.scales??=0;s.scl??={};s.chest??={};s.eggs??=[];s.home??=null;s.wake??={};s.wakeT??={};s.ur??=0;s.nest??={};s.hyb??={};s.breed??={d:'',n:0};s.inv??={};return s}
+function fix(s){if(!s)return null;s.scales??=0;s.scl??={};s.chest??={};s.eggs??=[];s.home??=null;s.wake??={};s.wakeT??={};s.ur??=0;s.nest??={};s.hyb??={};s.breed??={d:'',n:0};s.inv??={};s.tower??={best:0,runs:0,hist:[],got:{}};return s}
 function migrate(s){if(!s)return null;if(s.v===2&&s.stall&&s.stall.length)return s;if(s.el&&s.lvl&&EL[s.el]){const n=newSave({id:1,name:s.name||EL[s.el].nm,el:s.el,lvl:s.lvl,xp:s.xp||0,hp:s.hp,sk:[0,0,0],look:null,shiny:0});n.pos=s.pos||[0,6];n.stats.wins=s.wins||0;return n}return null}
 function persist(){if(!SAVE)return;if(PL.d)SAVE.pos=[+PL.pos.x.toFixed(1),+PL.pos.z.toFixed(1)];SAVE.tod=G.tod;try{localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}}
 const maxHp=(dr=D())=>fighter({...dr,hp:null}).maxHp;
@@ -243,7 +243,7 @@ function setQuality(q,regen){G.q=q;const Q=QS[q];W.R=Q.R;W.lim=Q.lim;W.seg=Q.seg
  try{localStorage.setItem('drachenwelt.q2',q)}catch(e){}
  if(regen&&worldReady){for(const ch of W.chunks.values())disposeChunk(ch);W.chunks.clear();manageChunks(PL.pos.x,PL.pos.z,true)}resize()}
 function placePlayerDragon(){if(PL.d)PL.d.dispose();const dr=D();PL.d=new Dragon(dr.el,stageOf(dr.lvl),11+dr.id,{look:dr.look,shiny:dr.shiny,leg:dr.leg,el2:dr.el2,eq:dr.eq,scale:dr.leg?1.1:1});PL.walk=1+eqBonus(dr).walk;scene.add(PL.d.root);if(!PL.sh)PL.sh=mkShadow();PL.d.root.position.copy(PL.pos);PL.d.root.rotation.y=PL.yaw}
-function enterWorld(){buildWorld();buildNestUp();G.tod=SAVE.tod??.32;PL.pos.set(SAVE.pos[0],0,SAVE.pos[1]);PL.fly=false;PL.landing=false;PL.speed=0;PL.ward=2;manageChunks(PL.pos.x,PL.pos.z,true);PL.pos.y=Math.max(gh(PL.pos.x,PL.pos.z),WATER);placePlayerDragon();
+function enterWorld(){buildWorld();buildNestUp();buildTower();G.tod=SAVE.tod??.32;PL.pos.set(SAVE.pos[0],0,SAVE.pos[1]);PL.fly=false;PL.landing=false;PL.speed=0;PL.ward=2;manageChunks(PL.pos.x,PL.pos.z,true);PL.pos.y=Math.max(gh(PL.pos.x,PL.pos.z),WATER);placePlayerDragon();
  for(const dr of SAVE.stall)if(dr.hp==null)dr.hp=maxHp(dr);for(const id in QPOS)siteMesh(id);updLairs(true);
  G.mode='explore';G.paused=false;show('hud');hudUpdate(true);camera.position.copy(PL.pos.clone().add(V(-Math.sin(PL.yaw)*12,8,-Math.cos(PL.yaw)*12)));persist()}
 const keys=new Set(),joy={x:0,y:0,id:null},hold={up:0,dn:0};
@@ -334,9 +334,9 @@ function nearest(){if(STAR.t>0)return{k:'star',t:'Sternschnuppe! Schnell etwas w
  for(const st of STALLS){const d=Math.hypot(st.x-P.x,st.z-P.z);if(d<6)c(d,{k:'stall',t:st.n+': Drachen wechseln'})}
  for(const g of BUILT.values()){const s=g.userData.site;if(s.t!=='sleep')continue;const d=Math.hypot(s.x-P.x,s.z-P.z);if(d<5)c(d,{k:'sleep',s,t:s.n+': ausruhen'})}
  if(MERCH.o){const d=Math.hypot(MERCH.o.x-P.x,MERCH.o.z-P.z);if(d<5)c(d,{k:'merch',t:'Wandernder Händler: handeln'})}
- {const d=Math.hypot(P.x,P.z);if(d<5)c(d+1,{k:'nest',t:'Nest ausbauen'})}for(const u of NESTUP){if(!SAVE.nest[u.id]||!u.act)continue;const d=Math.hypot(u.pos[0]-P.x,u.pos[1]-P.z);if(d<u.ar)c(d,{k:'nup',u,t:u.act})}
+ {const d=Math.hypot(P.x,P.z);if(d<5)c(d+1,{k:'nest',t:'Nest ausbauen'})}{const d=Math.hypot(TWP[0]-P.x,TWP[1]-P.z);if(d<6.5)c(d,{k:'tower',t:'Drachenturm betreten'})}for(const u of NESTUP){if(!SAVE.nest[u.id]||!u.act)continue;const d=Math.hypot(u.pos[0]-P.x,u.pos[1]-P.z);if(d<u.ar)c(d,{k:'nup',u,t:u.act})}
  return best}
-function interact(){const n=PL.near;if(!n||G.mode!=='explore'||G.paused)return;AU.init();if(n.k==='npc')talk(n.v);else if(n.k==='site')siteDlg(n.id);else if(n.k==='lair')lairDlg(n.L);else if(n.k==='obst')obstUse(n.o,n.ch);else if(n.k==='stall')panStall();else if(n.k==='sleep')sleepDlg(n.s);else if(n.k==='chest')openChest(n.o,n.ch);else if(n.k==='merch')merchDlg();else if(n.k==='star')wishDlg();else if(n.k==='nest')panNest();else if(n.k==='nup')u_act(n.u)}
+function interact(){const n=PL.near;if(!n||G.mode!=='explore'||G.paused)return;AU.init();if(n.k==='npc')talk(n.v);else if(n.k==='site')siteDlg(n.id);else if(n.k==='lair')lairDlg(n.L);else if(n.k==='obst')obstUse(n.o,n.ch);else if(n.k==='stall')panStall();else if(n.k==='sleep')sleepDlg(n.s);else if(n.k==='chest')openChest(n.o,n.ch);else if(n.k==='merch')merchDlg();else if(n.k==='star')wishDlg();else if(n.k==='nest')panNest();else if(n.k==='tower')panTower();else if(n.k==='nup')u_act(n.u)}
 function dlg(title,html,btns){G.paused=true;$('dT').textContent=title;$('dX').innerHTML=html;$('dB').innerHTML='';for(const b of btns){const e=document.createElement('button');e.textContent=b.t;if(b.cls)e.className=b.cls;if(b.dis)e.disabled=true;e.onclick=()=>{AU.click();ov('dlg',false);if(G.mode==='explore'&&!$('pan').classList.contains('on'))G.paused=false;b.fn&&b.fn()};$('dB').append(e)}ov('dlg',true)}
 const repName=v=>v>=50?'Held':v>=25?'Freund':v>=10?'Bekannter':'Fremder';
 function needOk(n){if(!n)return true;if(n.fruit)return SAVE.fruit>=n.fruit;if(n.gold)return SAVE.gold>=n.gold;if(n.clan)return SAVE.rep.clan>=n.clan;if(n.dorf)return SAVE.rep.dorf>=n.dorf;return true}
@@ -377,16 +377,16 @@ const STXT={burn:n=>n+' brennt!',freeze:n=>n+' ist eingefroren!',fimm:n=>n+' ist
 const BT={on:false,busy:false,w:null,cam:V(),look:V()};
 function stChips(f){const s=f.st,o=[];if(s.burn)o.push('Brand '+s.burn);if(s.frozen)o.push('Eingefroren');if(s.veil)o.push('Geblendet '+s.veil);if(s.evade)o.push('Rückenwind '+s.evade);if(s.slow)o.push('Treibsand '+s.slow);if(s.charged)o.push('Geladen');if(s.armor)o.push('Panzer ×'+s.armor);if(s.stealth)o.push('Getarnt');if(f.boss)o.push('Boss');return o.map(x=>'<i>'+x+'</i>').join('')}
 function fpanel(el,f,hp,showEn){const mx=f.maxHp,r=hp/mx;el.innerHTML='<div class="nm"><b><i class="eb" style="background:'+EL[f.el].glow+'"></i>'+esc(f.name)+'</b><span>Lv '+f.lvl+' · '+EL[f.el].n+(f.el2?'/'+EL[f.el2].n:'')+'</span></div><div class="bar hp"><i style="width:'+(r*100)+'%;background:'+(r>.5?'var(--hp)':r>.25?'#e0b03a':'#e04a3a')+'"></i><em>'+Math.round(hp)+' / '+mx+'</em></div>'+(showEn?'<div class="bar en"><i style="width:'+f.en+'%"></i></div>':'')+'<div class="sts">'+stChips(f)+'</div>'}
-function bhud(){fpanel($('fpP'),BT.pf,BT.hp.p,1);fpanel($('fpE'),BT.ef,BT.hp.e,0);$('benv').textContent=(CTX.day?'Tag':'Nacht')+(CTX.wx!=='klar'?' · '+WX[CTX.wx].n:'')+(BT.kind==='turnier'?' · Turnier, Runde '+(BT.tr.i+1)+' von 4':'')+(CTX.rule?' · '+DAILY_RULES.find(r=>r.id===CTX.rule).n:'');$('benv').title=envText().join(' · ')}
+function bhud(){fpanel($('fpP'),BT.pf,BT.hp.p,1);fpanel($('fpE'),BT.ef,BT.hp.e,0);$('benv').textContent=(CTX.day?'Tag':'Nacht')+(CTX.wx!=='klar'?' · '+WX[CTX.wx].n:'')+(BT.kind==='turnier'?' · Turnier, Runde '+(BT.tr.i+1)+' von 4':'')+(BT.kind==='turm'?' · Drachenturm, Etage '+TOWER.f+' von 50':'')+(CTX.rule?' · '+DAILY_RULES.find(r=>r.id===CTX.rule).n:'');$('benv').title=envText().join(' · ')}
 function renderMoves(){const p=BT.pf,e=BT.ef;$('moves').innerHTML=MOVES[p.el].map((b,i)=>{const m=mv(p,i),ok=usable(p,i)&&!BT.busy,t=m.self?1:tm(m.el?p.el:'neutral',e.el),why=p.cd[i]>0?'noch '+p.cd[i]+' Runde'+(p.cd[i]>1?'n':''):m.cost>p.en?'zu wenig Energie':'';
   return '<button class="mv" data-i="'+i+'"'+(ok?'':' disabled')+' style="background:'+(m.el?EL[p.el].glow+'2e':'rgba(255,255,255,.08)')+'"><b>'+m.name+'</b><small>'+(m.cost?m.cost+' Energie':'kostenlos')+(m.eff?' · '+EFFTXT[m.eff]:'')+(m.pow?' · Stärke '+m.pow:'')+(t>1?' · <span class="up">stark</span>':t<1?' · <span class="dn">schwach</span>':'')+(why?' · '+why:'')+'</small></button>'}).join('');
  $('bFlee').disabled=BT.busy||BT.kind!=='wild';$('bSw').disabled=BT.busy||!swapOpts().length;$('bFruit').disabled=BT.busy||SAVE.fruit<1||p.hp>=p.maxHp;$('bFruit').textContent='Drachenfrucht ('+SAVE.fruit+')'}
 const bmsg=t=>{$('bmsg').textContent=t};
-function tempFoe(f){const d=new Dragon(f.el,f.stage||stageOf(f.lvl),hashStr(f.name+f.lvl),{look:f.look,shiny:f.shiny,scale:f.scale});scene.add(d.root);return{d,pos:PL.pos.clone().add(V(Math.sin(PL.yaw)*8,0,Math.cos(PL.yaw)*8)),yaw:0,sh:mkShadow(),temp:1,el:f.el,lvl:f.lvl}}
+function tempFoe(f){const d=new Dragon(f.el,f.stage||stageOf(f.lvl),hashStr(f.name+f.lvl),{look:f.look,shiny:f.shiny,scale:f.scale,el2:f.el2,leg:f.leg});scene.add(d.root);return{d,pos:PL.pos.clone().add(V(Math.sin(PL.yaw)*8,0,Math.cos(PL.yaw)*8)),yaw:0,sh:mkShadow(),temp:1,el:f.el,lvl:f.lvl}}
 BT.start=async function(o){if(this.on)return;ghostClear();this.phase2=false;G.mode='battle';this.on=true;this.swapped=0;this.busy=true;this.kind=o.kind;this.o=o;PL.fly=false;PL.landing=false;PL.speed=0;PL.vy=0;
  const w=o.w||tempFoe(o.foe);this.w=w;const pd=PL.d,ed=w.d;pd.mode='idle';pd.spd=0;pd.acts=[];pd.fainted=0;ed.mode='idle';ed.spd=0;ed.acts=[];ed.sleep=0;w.fly=false;
  const dr=D();this.pf=fighter(dr);const fo=o.foe||{name:(w.alpha?'Alpha-':'')+(w.shiny?'Schillernder ':'')+EL[w.el].n+'drache',el:w.el,lvl:w.lvl,hpMul:w.alpha?1.2:1};
- this.ef=fighter({name:fo.name,el:fo.el,lvl:fo.lvl,sk:w.sk||autoSkills(fo.lvl,Math.random),look:fo.look},{hpMul:fo.hpMul,atkMul:fo.atkMul,boss:fo.boss,full:1});
+ this.ef=fighter({name:fo.name,el:fo.el,el2:fo.el2,lvl:fo.lvl,sk:w.sk||autoSkills(fo.lvl,Math.random),look:fo.look},{hpMul:fo.hpMul,atkMul:fo.atkMul,boss:fo.boss,full:1});
  if(o.ehp)this.ef.hp=Math.min(this.ef.maxHp,o.ehp);this.hp={p:this.pf.hp,e:this.ef.hp};bookMark(fo.el,ed.stage,'s');
  let dir=V(w.pos.x-PL.pos.x,0,w.pos.z-PL.pos.z);if(dir.lengthSq()<.01)dir.set(Math.sin(PL.yaw),0,Math.cos(PL.yaw));dir.normalize();
  const dist=(pd.len+ed.len)*.48+1.2,a=PL.pos.clone();a.y=Math.max(gh(a.x,a.z),WATER-.38*pd.S);const b=w.lair?w.pos.clone():a.clone().addScaledVector(dir,dist);if(!w.lair)b.y=Math.max(gh(b.x,b.z),WATER-.38*ed.S);
@@ -452,7 +452,7 @@ BT.end=async function(res){const w=this.w,o=this.o,pd=PL.d,dr=D();this.on=false;
  else if(res==='lose'){dr.hp=Math.round(maxHp()*.3);ttl='Niederlage';txt=esc(dr.name)+' ist erschöpft und zieht sich zurück. Mit etwas Ruhe – oder am Nest – kommen die Kräfte zurück.';if(o.w)o.w.ward=8}
  else if(o.w)o.w.ward=6;
  PL.ward=res==='flee'?4:3;
- if(res!=='flee'&&!(o.kind==='turnier'&&res==='win'&&o.tr.i<3)){
+ if(res!=='flee'&&!(o.kind==='turnier'&&res==='win'&&o.tr.i<3)&&o.kind!=='turm'){
   const btn=[{t:'Weiter',cls:'pri',v:0}];let extra='';if(joined){extra='<p class="rew">'+esc(this.ef.name)+' möchte sich dir anschließen!</p>';btn.splice(0,1,{t:'In den Stall holen',cls:'pri',v:1},{t:'Freilassen',v:0})}
   if(o.kind==='boss')btn.push({t:'Karte ansehen',v:2});
   const v=await result(ttl,'<p>'+txt+'</p>'+extra+'<div class="bar xp"><i style="width:'+(dr.xp/xpNeed(dr.lvl)*100)+'%"></i></div>',btn);
@@ -462,7 +462,7 @@ BT.end=async function(res){const w=this.w,o=this.o,pd=PL.d,dr=D();this.on=false;
  if(res==='win'&&(w.temp||o.kind==='wild'||o.kind==='boss')){if(w.temp){w.d.dispose();w.sh.removeFromParent()}else if(o.kind==='boss'){w.d.dispose();w.d=null;w.sh.removeFromParent();w.lab&&w.lab.remove();w.lab=null}else removeWild(w)}
  else if(w.temp){w.d.dispose();w.sh.removeFromParent()}else{w.d.fainted=0;w.d.acts=[];w.tm=0;if(w.lair){w.d.sleep=1;w.d.root.position.copy(w.pos)}}
  pd.fainted=0;pd.acts=[];this.w=null;this.busy=false;G.mode='explore';G.paused=false;show('hud');hudUpdate(true);persist();
- if(o.kind==='turnier')return turnierNext(res);if(o.kind==='daily')dailyDone(res);if(res==='lose'&&['wild','quest','boss'].includes(o.kind))await returnHome();if(res==='win'&&o.onWin)o.onWin();await evolveCheck();if(res==='win')eggTick()};
+ if(o.kind==='turnier')return turnierNext(res);if(o.kind==='turm')return towerNext(res);if(o.kind==='daily')dailyDone(res);if(res==='lose'&&['wild','quest','boss'].includes(o.kind))await returnHome();if(res==='win'&&o.onWin)o.onWin();await evolveCheck();if(res==='win')eggTick()};
 
 /* ================= Paket 11: Turnier und Tägliche Herausforderung ================= */
 function startTurnier(){const dr=D(),r=mulberry(Date.now()&0xffff),els=[...ELS].sort(()=>r()-.5).filter(e=>e!==dr.el).slice(0,4);BT.trn={i:0,els};dr.hp=maxHp(dr);closePan();toast(dr.name+' ist für das Turnier voll geheilt');turnierFight()}
@@ -496,6 +496,7 @@ function panBook(){G.panel=panBook;const n=Object.keys(SAVE.book).length;let h='
  openPan('Drachenbuch',h+'</div>')}
 function panAch(){G.panel=panAch;const n=Object.keys(SAVE.ach).length;openPan('Erfolge ('+n+' von '+ACH.length+')','<div class="achs">'+ACH.map(a=>'<div class="ach'+(SAVE.ach[a.id]?' got':'')+'"><b>'+esc(a.n)+'</b><small>'+esc(a.d)+'</small></div>').join('')+'</div>')}
 function panMore(){G.panel=panMore;const I=dailyInfo(),done=SAVE.daily.last===I.d;openPan('Herausforderungen','<div class="srow2"><div><b>Tägliche Herausforderung</b><small>'+EL[I.el].n+'drache Lv '+I.lvl+' · Regel: '+esc(I.rule.n)+' – '+esc(I.rule.d)+' · Serie: '+(SAVE.daily.streak||0)+(done?' · heute geschafft':'')+'</small></div><div class="sbtn"><button data-a="daily" class="pri"'+(done?' disabled':'')+'>Antreten</button></div></div>'+
+ '<div class="srow2"><div><b>Drachenturm</b><small>50 Etagen, jede mit eigener Regel, alle 10 Etagen ein Turmwächter. Bester Lauf: Etage '+SAVE.tower.best+'. Der Turm steht am Nest.</small></div><div class="sbtn"><button data-a="turm" class="pri">Ansehen</button></div></div>'+
  '<div class="srow2"><div><b>Drachenturnier</b><small>Vier Kämpfe hintereinander gegen immer stärkere Gegner (Lv '+D().lvl+' bis '+(D().lvl+3)+'). Zwischen den Runden heilt dein Drache 30 %. Siege bisher: '+SAVE.stats.tourn+'</small></div><div class="sbtn"><button data-a="turnier" class="pri">Starten</button></div></div>')}
 function panMap(){G.panel=panMap;openPan('Weltkarte','<canvas id="map" width="560" height="560"></canvas><p class="note">Blauer Kreis: Nest · S: Stall · Haus: Dorf · Grüner Tropfen: Heilquelle · Zelt: Schlafplatz · Stern: Rückkehrpunkt · Krone: Hort eines Bossdrachen · Pfeil: du. Umkreis 450 m.</p><div class="pfoot2"><button data-a="trk" data-v="nest">Zum Nest</button><button data-a="trk" data-v="st">Nächster Stall</button><button data-a="trk" data-v="sp">Nächste Heilquelle</button><button data-a="trk" data-v="sl">Nächster Schlafplatz</button><button data-a="trk" data-v="home">Rückkehrpunkt</button><button data-a="trk" data-v="">Kompass aus</button></div>');requestAnimationFrame(drawMap)}
 const BCOL=['#6fa847','#4a3b34','#dfe9ef','#dcb46c','#3c87ad','#7a7490','#b3a356','#b77a45','#3a2f45'];
@@ -828,6 +829,39 @@ function buildNestUp(){if(NESTG){NESTG.traverse(o=>o.geometry&&o.geometry.dispos
   for(let k=0;k<10;k++){const a=k/10*TAU;mb.bipyr(V(x+Math.cos(a)*2.6,y,z+Math.sin(a)*2.6),Y,.6,.35,C('#5a4a40'),5);gm.ell(V(x+Math.cos(a)*2.6,y+.42,z+Math.sin(a)*2.6),.12,.08,.12,C(k%2?'#ff8a2a':'#ffc04a'),3,5)}
   SAVE.eggs.slice(0,6).forEach((e,i)=>{const a=i/6*TAU+.4,ex=x+Math.cos(a)*.9,ez=z+Math.sin(a)*.9;mb.ell(V(ex,y+.6,ez),.3,.42,.3,C(EL[e.el].glow).lerp(C('#ffffff'),.35),4,8);if(e.leg)gm.ell(V(ex,y+.9,ez),.08,.08,.08,C('#ffd24a'),3,5)});
   NESTG.add(mesh(mb));NESTG.add(new THREE.Mesh(gm.geo(),MATS.glow))}}
+/* ---- Paket 27: Drachenturm ---- */
+const TWP=[10,14],TOWER={on:false,f:0,start:0};let TWG=null;
+function buildTower(){if(TWG)return;const[x,z]=TWP,y=2.4,mb=new MB(mulberry(13)),gm=new MB(mulberry(14)),st=C('#9a948a'),st2=C('#7f7a72'),rf=C('#6a2a5a');
+ for(let k=0;k<6;k++){const y0=y+k*3,r=2.6-k*.12;mb.loft([V(x,y0,z),V(x,y0+3,z)],[r,r-.1],[r,r-.1],k%2?st:st2,{rad:10,up:new V3(0,0,1)});mb.loft([V(x,y0+2.85,z),V(x,y0+3.1,z)],r+.15,r+.15,C('#cfc8ba'),{rad:10,up:new V3(0,0,1)});
+  for(let w=0;w<3;w++){const a=w/3*TAU+k*.7;gm.box(V(x+Math.cos(a)*(r-.02),y0+1.6,z+Math.sin(a)*(r-.02)),.42,.8,.42,C('#ffc86a'),0,-a,0)}}
+ for(let k=0;k<8;k++){const a=k/8*TAU;mb.box(V(x+Math.cos(a)*2,y+18.4,z+Math.sin(a)*2),.5,.7,.5,st)}mb.loft([V(x,y+18,z),V(x,y+22.5,z)],[2.3,.05],[2.3,.05],rf,{rad:10,up:new V3(0,0,1)});
+ mb.loft([V(x,y+22.3,z),V(x,y+24.5,z)],.05,.05,C('#5a3d26'),{rad:4,up:new V3(0,0,1)});mb.box(V(x+.6,y+24,z),1.1,.6,.03,C('#e0402a'));mb.box(V(x+2.5,y+.9,z),.2,1.8,1.4,C('#4a3020'));
+ TWG=new THREE.Group();TWG.add(mesh(mb));TWG.add(new THREE.Mesh(gm.geo(),MATS.glow));scene.add(TWG);STRUCT.push({x,z,r:2.8,top:24,y:y})}
+function towerFloor(n){const r=mulberry(n*7919+3),el=ELS[Math.floor(r()*8)],boss=n%10===0,rule=n%3===0?DAILY_RULES[Math.floor(r()*DAILY_RULES.length)]:null,e2=n>25&&!boss?ELS.filter(e=>e!==el)[Math.floor(r()*7)]:null;
+ return{n,el,el2:e2,lvl:3+Math.round(n*1.2),boss,rule,hpMul:(boss?1.8:1)+n*.004,name:boss?'Turmwächter '+['Ignar','Vaelis','Korrun','Sythra','Morgath'][n/10-1]:(e2?hybName(el,e2):EL[el].n)+'drache'}}
+const TOWER_REW={5:'g',10:'i1',15:'g',20:'i2',25:'u',30:'i2',35:'g',40:'i3',45:'u',50:'end'};
+function panTower(){G.panel=panTower;const T=SAVE.tower,cp=Math.floor(T.best/5)*5,next=towerFloor(Math.max(1,Math.min(50,cp+1)));
+ const hist=T.hist.slice(0,5).map((h,i)=>'<div class="srow2"><div><b>'+(i+1)+'. Etage '+h.f+'</b><small>'+esc(h.n)+' · '+h.d+'</small></div></div>').join('')||'<p>Noch kein Lauf.</p>';
+ openPan('Drachenturm','<p class="note">50 Etagen, jede mit einem neuen Gegner – ab Etage 26 auch Mischdrachen. Jede dritte Etage hat eine Sonderregel, jede zehnte bewacht ein Turmwächter. Dein Drache behält seine Lebenspunkte und heilt zwischen den Etagen 20 %; du darfst im Kampf wechseln. Belohnungen alle 5 Etagen (beim ersten Erreichen): Gold, Schuppen, Ausrüstung und Urschuppen.</p>'+
+  '<div class="srow2"><div><b>Neuer Lauf ab Etage 1</b><small>Gegner Lv 4 · '+esc(EL[towerFloor(1).el].n)+'drache</small></div><div class="sbtn"><button data-a="tstart" data-v="1" class="pri">Betreten</button></div></div>'+
+  (cp>0&&cp<50?'<div class="srow2"><div><b>Ab Etage '+(cp+1)+' (Zwischenstand)</b><small>Gegner Lv '+next.lvl+' · '+esc(next.name)+(next.rule?' · Regel: '+esc(next.rule.n):'')+'</small></div><div class="sbtn"><button data-a="tstart" data-v="'+(cp+1)+'">Weiter oben</button></div></div>':'')+
+  '<h3>Beste Läufe</h3>'+hist)}
+function towerStart(f){closePan();TOWER.on=true;TOWER.f=f;TOWER.start=f;SAVE.tower.runs++;const dr=D();dr.hp=maxHp(dr);toast('Drachenturm – Etage '+f);towerFight()}
+function towerFight(){const F=towerFloor(TOWER.f);if(Math.hypot(PL.pos.x-TWP[0],PL.pos.z-TWP[1])<40){PL.pos.set(TWP[0]-14,0,TWP[1]+15);PL.pos.y=Math.max(WATER,gh(PL.pos.x,PL.pos.z));PL.yaw=Math.PI*.5}CTX.rule=F.rule?F.rule.id:null;if(F.rule&&F.rule.id==='nacht')CTX.day=false;if(F.rule&&['gewitter','regen','sandsturm'].includes(F.rule.id))CTX.wx=F.rule.id;
+ if(F.rule)toast('Etage '+F.n+' – Regel: '+F.rule.n);BT.start({kind:'turm',foe:{name:F.name,el:F.el,el2:F.el2,lvl:F.lvl,hpMul:F.hpMul,boss:F.boss?1:0,leg:F.boss,scale:F.boss?1.25:1}})}
+function towerReward(f){const T=SAVE.tower;if(T.got[f]||!TOWER_REW[f])return'';T.got[f]=1;const k=TOWER_REW[f];
+ if(k==='g'){const g=f*30,s=Math.round(f/5)*2;SAVE.gold+=g;SAVE.scales+=s;return '+'+g+' Gold, +'+s+' Schuppen'}
+ if(k==='u'){SAVE.ur+=3;return '+3 Urschuppen'}if(k[0]==='i'){const it=randItem(+k[1]);addItem(it);return ITEMS[it].n}
+ addItem('urherz');SAVE.ur+=10;return 'das Urherz und 10 Urschuppen'}
+function towerEnd(f){TOWER.on=false;CTX.rule=null;const T=SAVE.tower,reached=f;T.best=Math.max(T.best,reached);T.hist.push({f:reached,n:D().name,d:today()});T.hist.sort((a,b)=>b.f-a.f);T.hist=T.hist.slice(0,10);
+ if(reached>=10)ach('turm10');if(reached>=25)ach('turm25');hudUpdate(true);persist()}
+async function towerNext(res){const f=TOWER.f;CTX.rule=null;CTX.day=G.tod>.25&&G.tod<.75;
+ if(res!=='win'){towerEnd(f-1);await result('Ende des Laufs','<p>'+esc(D().name)+' kommt bis Etage '+f+'. Geschafft: '+(f-1)+' Etage'+(f-1===1?'':'n')+'. Bester Lauf bisher: Etage '+SAVE.tower.best+'.</p>',[{t:'Weiter',cls:'pri'}]);return}
+ const rew=towerReward(f);if(f>=50){towerEnd(50);ach('turm50');AU.fanfare();await result('Der Turm ist bezwungen!','<p>Alle 50 Etagen geschafft!'+(rew?' Belohnung: '+rew+'.':'')+'</p>',[{t:'Hurra!',cls:'pri'}]);return}
+ const dr=D();dr.hp=Math.min(maxHp(dr),dr.hp+maxHp(dr)*.2);const nx=towerFloor(f+1);hudUpdate(true);persist();
+ dlg('Etage '+f+' geschafft!','<p>'+(rew?'<b>Belohnung: '+rew+'.</b> ':'')+esc(dr.name)+' hat noch '+Math.round(dr.hp)+' von '+maxHp(dr)+' Lebenspunkten.</p><p>Nächste Etage '+(f+1)+': '+esc(nx.name)+' (Lv '+nx.lvl+')'+(nx.rule?' · Regel: '+esc(nx.rule.n)+' – '+esc(nx.rule.d):'')+(nx.boss?' · <b>Turmwächter!</b>':'')+'</p>',
+  [{t:'Weiter nach oben',cls:'pri',fn:()=>{TOWER.f=f+1;setTimeout(towerFight,300)}},{t:'Aufhören',fn:()=>{towerEnd(f);toast('Lauf beendet – Etage '+f+' erreicht')}}])}
+
 /* ---- Paket 26: Ausrüstung ---- */
 function randItem(t){const L=Object.keys(ITEMS).filter(k=>ITEMS[k].t===t);return L[Math.floor(Math.random()*L.length)]}
 function addItem(k,n=1){SAVE.inv[k]=(SAVE.inv[k]||0)+n}
@@ -877,6 +911,7 @@ function worldTick(dt){wt2-=dt;if(wt2<=0){wt2=.5;manageCritters();manageSites();
 
 /* ================= Klick-Verteilung ================= */
 const A={
+ turm:()=>panTower(),tstart:v=>towerStart(+v),
  nbuild:v=>nestBuild(v),breed:()=>breed(),craft:v=>craft(v),eq:v=>panEquip(+v),back:()=>panStall(),doeq:v=>{const[i,k]=v.split(':');setEq(+i,ITEMS[k].slot,k)},uneq:v=>{const[i,sl]=v.split(':');setEq(+i,sl,null)},
  sw:v=>{SAVE.active=+v;placePlayerDragon();hudUpdate(true);persist();panStall();toast(D().name+' ist jetzt unterwegs')},
  card:v=>showCard(SAVE.stall[+v]),code:v=>panCode(+v),import:()=>panImport(),
@@ -953,7 +988,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{G.lost=false;$(
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});addEventListener('pagehide',()=>persist());
 
 /* ================= Test-Schnittstelle ================= */
-window.DW={nestBuild,buildNestUp,panNest,trainDlg,panTro,panBrut,loseGL(){const x=renderer.getContext().getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),800)},scene,camera,renderer,ghosts:()=>GHOST.size,solidPush,CRITS,SITES,BUILT,sitesNear,MERCH,spawnMerch,shootStar,STAR,giveEgg,hatch,PAD,STALLS,swapOpts,returnHome,snapshot,VERSION,G,PL,W,BT,SD,WILD,LAIR,VPOS,QPOS,EL,MOVES,BAL,CTX,simulate,fighter,get save(){return SAVE},setQuality,gh,samp,showCard,panStall,panSkills,panQuests,panBook,panAch,panMap,panMore,toEdit,interact,
+window.DW={towerStart,panTower,TOWER,towerFloor,nestBuild,buildNestUp,panNest,trainDlg,panTro,panBrut,loseGL(){const x=renderer.getContext().getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),800)},scene,camera,renderer,ghosts:()=>GHOST.size,solidPush,CRITS,SITES,BUILT,sitesNear,MERCH,spawnMerch,shootStar,STAR,giveEgg,hatch,PAD,STALLS,swapOpts,returnHome,snapshot,VERSION,G,PL,W,BT,SD,WILD,LAIR,VPOS,QPOS,EL,MOVES,BAL,CTX,simulate,fighter,get save(){return SAVE},setQuality,gh,samp,showCard,panStall,panSkills,panQuests,panBook,panAch,panMap,panMore,toEdit,interact,
  battle(el='eis',lvl=1){const a=PL.yaw,s={key:'test'+Math.random(),ck:Math.floor(PL.pos.x/CH)+','+Math.floor(PL.pos.z/CH),el,lvl,alpha:false,x:PL.pos.x+Math.sin(a)*6,z:PL.pos.z+Math.cos(a)*6,seed:42};addWild(s);BT.start({w:WILD[WILD.length-1],kind:'wild'})},
  tp(x,z){PL.pos.set(x,0,z);manageChunks(x,z,true);PL.pos.y=Math.max(gh(x,z),WATER);updLairs()},setLevel(l){const dr=D();dr.lvl=l;dr.xp=0;dr.hp=maxHp();placePlayerDragon();hudUpdate(true)},setTod(t){G.tod=t},setWx(w){G.wx=w;CTX.wx=w},
  give(o){Object.assign(SAVE,o);hudUpdate(true)},addDragon(el,lvl){const n={id:SAVE.nextId++,name:EL[el].nm,el,lvl,xp:0,hp:null,sk:[0,0,0],look:null,shiny:0};n.hp=maxHp(n);SAVE.stall.push(n);return n}};

@@ -9,6 +9,13 @@ Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren�
 - **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · T Drachen wechseln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4, 5 für eine Drachenfrucht, 6 zum Wechseln
 - **Handy:** Joystick links, Knöpfe rechts, Wischen dreht die Kamera, der orange Knopf unten zum Sprechen und Handeln
 
+## Version 1.7.0 – Paket 27: Drachenturm
+- Ein Turm mit leuchtenden Fenstern steht am Nest (auch unter „Herausforderungen“). **50 Etagen**, jede mit festem Gegner (Stufe 4 bis 63), ab Etage 26 auch Mischdrachen, jede dritte Etage mit Sonderregel (wie bei der Täglichen Herausforderung), jede zehnte mit einem **Turmwächter** (Ignar, Vaelis, Korrun, Sythra, Morgath).
+- Lebenspunkte bleiben zwischen den Etagen erhalten (+20 % Heilung), Wechseln im Kampf ist erlaubt. Nach jeder Etage: weiter oder aufhören.
+- **Zwischenstände** alle 5 Etagen: Ein neuer Lauf kann am letzten erreichten Zwischenstand beginnen.
+- **Belohnungen** beim ersten Erreichen: Gold und Schuppen (Etage 5, 15, 35), Ausrüstung (10, 20, 30, 40), Urschuppen (25, 45), das Urherz und 10 Urschuppen (50).
+- **Rekordliste** der besten Läufe. 3 neue Erfolge (44 insgesamt): Turmläufer, Turmstürmer, Herr des Turms.
+
 ## Version 1.6.0 – Paket 26: Ausrüstung
 - **Drei Plätze je Drache:** Sattel, Rüstung, Amulett – angelegt im Stall über „Ausrüstung“, sichtbar am Drachen (Sattel mit Decke, Schulter- und Brustplatten, leuchtender Edelstein an der Brust).
 - **11 Stücke in drei Stufen:** Ledersattel, Reitsattel, Drachenreitersattel (schneller in der Welt, mehr Kampftempo), Schuppen-, Eisen- und Urpanzer (Abwehr, Lebenspunkte), Lebens-, Kraft-, Glücks- und Energiestein sowie das Urherz (Lebenspunkte, Angriff, kritische Treffer).
