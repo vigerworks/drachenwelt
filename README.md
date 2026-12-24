@@ -9,6 +9,13 @@ Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren�
 - **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · T Drachen wechseln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4, 5 für eine Drachenfrucht, 6 zum Wechseln
 - **Handy:** Joystick links, Knöpfe rechts, Wischen dreht die Kamera, der orange Knopf unten zum Sprechen und Handeln
 
+## Version 1.9.0 – Paket 29: Weltereignisse
+Etwa alle 5 bis 9 Minuten Spielzeit passiert etwas in der Welt (immer nur ein Ereignis zur Zeit):
+- **Angriff des Schattenheers:** Drei Schattendrachen kreisen über dem nächsten Dorf, schwarzer Rauch steigt auf, der Kompass zeigt den Weg. Am Dorf „verteidigen“: drei Kämpfe hintereinander (zuletzt der Schattenhauptmann), dazwischen 25 % Heilung. Belohnung: Gold, Schuppen, +5 Ruf im Dorf. Nach 7 Minuten zieht das Heer ab.
+- **Meteoritenschauer** (nur nachts): 6 bis 8 Meteore schlagen in der Nähe ein und hinterlassen leuchtende Sternensteine (Kompass zeigt den nächsten). Jeder Stein: 3 Schuppen und 20 Gold oder mit etwas Glück eine Urschuppe.
+- **Drachenwanderung:** Ein Schwarm aus sieben Drachen eines Elements fliegt in V-Formation über dich hinweg; einer landet als Wanderdrache in der Nähe (2 Level über deinem, 30 % schillernd) und kann besiegt oder gezähmt werden.
+- 3 neue Erfolge (49 insgesamt): Retter des Dorfes, Sternensammler, Zugvogel.
+
 ## Version 1.8.0 – Paket 28: Duell per Drachen-Code
 - Unter „Herausforderungen“ → **Duell**: Drachen-Code eintippen oder QR-Code scannen, Gegner ansehen und gegen ihn kämpfen. Der fremde Drache tritt mit seinen Fähigkeiten, seinem Aussehen, Mischelement und seiner Ausrüstung an; der Computer steuert ihn.
 - Schalter „Gleiches Level“ für faire Kämpfe (ist bei großem Levelunterschied vorausgewählt). Beide Drachen starten voll geheilt, Wechseln ist im Duell nicht erlaubt.
