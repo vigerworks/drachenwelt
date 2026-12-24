@@ -9,6 +9,17 @@ Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren�
 - **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · T Drachen wechseln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4, 5 für eine Drachenfrucht, 6 zum Wechseln
 - **Handy:** Joystick links, Knöpfe rechts, Wischen dreht die Kamera, der orange Knopf unten zum Sprechen und Handeln
 
+## Version 2.0.0 – Paket 30: Kampagne „Die Legende von Aurion“
+Sind alle acht Bossdrachen besiegt, bebt die Erde und die Kampagne beginnt (Fortschritt im Questbuch, Kompass „Verfolgen“). Sechs neue Ruinen in der Welt (eingeebnet, mit Säulenring und leuchtendem Altar):
+1. **Die Seherin** – Ruinen von Aldor: Maren erzählt von Aurion, dem neunten Urdrachen, und stellt eine Frage zu den Elementen (z. B. „Welches Element ist stark gegen Eis?“).
+2. **Die drei Runen** – Glutaltar, Frostsiegel, Sandschrein: Jedes Siegel öffnet nur ein Drache, dessen Element stark gegen das Siegel ist (auch Mischdrachen zählen). Wer keinen passenden hat, muss einen fangen oder züchten.
+3. **Der Wächter** – Tor der Wächter: Kampf gegen Solun (Stein/Sturm, wechselt das Element).
+4. **Das Sternenrätsel** – am Tor: Reihenfolge der Runen aus einem Vers erraten.
+5. **Aurion** – Krater des Ursprungs: Endkampf mit drei Gestalten (Feuer → Eis → Schatten), 3-fache Lebenspunkte. Belohnung: 1000 Gold, 10 Urschuppen und **Aurions Ei**.
+6. **Epilog** – aus dem Ei schlüpft der legendäre Mischdrache **Aurion** (Feuer/Schatten).
+- Mehrphasige Kämpfe sind jetzt allgemein möglich (`phases` beim Kampfstart).
+- 3 neue Erfolge (52 insgesamt): Runenleser, Bezwinger Aurions, Legende von Drachenwelt.
+
 ## Version 1.9.0 – Paket 29: Weltereignisse
 Etwa alle 5 bis 9 Minuten Spielzeit passiert etwas in der Welt (immer nur ein Ereignis zur Zeit):
 - **Angriff des Schattenheers:** Drei Schattendrachen kreisen über dem nächsten Dorf, schwarzer Rauch steigt auf, der Kompass zeigt den Weg. Am Dorf „verteidigen“: drei Kämpfe hintereinander (zuletzt der Schattenhauptmann), dazwischen 25 % Heilung. Belohnung: Gold, Schuppen, +5 Ruf im Dorf. Nach 7 Minuten zieht das Heer ab.
