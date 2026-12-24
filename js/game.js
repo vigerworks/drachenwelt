@@ -1,10 +1,10 @@
 // Drachenwelt – Spiel (Welt, Kampf, Quests, Oberfläche)
 import * as THREE from 'three';
 import {TAU,clamp,lerp,sstep,angLerp,wait,mulberry,hash2,hashStr,makeNoise,fbm,ridge,esc,today} from './util.js';
-import {ELS,EL,MOVES,EFFTXT,STAGE_N,stageOf,xpNeed,tm,PATHS,TREE,TIER_LVL,skillPts,canBuy,autoSkills,PAL,HORNS,SPIKES,TIPS,PATS,lookDelta,CTX,WX,envText,BAL,fighter,mv,usable,round,act,endRound,aiPick,simulate,encodeDragon,decodeDragon,BIOME_EL,VIL,QUESTS,WAYREW,BOSS,OBST,BIOME_OBST,DAILY_RULES,ACH,WAKE,LEGN,WAKE_HP,WAKE_ATK,hybName,hybKey,HYB_N,speciesName} from './data.js';
+import {ELS,EL,MOVES,EFFTXT,STAGE_N,stageOf,xpNeed,tm,PATHS,TREE,TIER_LVL,skillPts,canBuy,autoSkills,PAL,HORNS,SPIKES,TIPS,PATS,lookDelta,CTX,WX,envText,BAL,fighter,mv,usable,round,act,endRound,aiPick,simulate,encodeDragon,decodeDragon,BIOME_EL,VIL,QUESTS,WAYREW,BOSS,OBST,BIOME_OBST,DAILY_RULES,ACH,WAKE,LEGN,WAKE_HP,WAKE_ATK,hybName,hybKey,HYB_N,speciesName,ITEMS,ITEM_COST,SLOT_N,eqBonus} from './data.js';
 import {V3,V,Y,C,MB,DOT,SHT,Dragon,FX,AU} from './dragon.js';
 import {buildNature,WIND,windMat} from './nature.js';
-const VERSION='1.5.0';
+const VERSION='1.6.0';
 const $=id=>document.getElementById(id),_t=new V3();
 
 /* ================= Renderer, Szene, Himmel ================= */
@@ -217,7 +217,7 @@ const PL={pos:V(0,2.4,0),yaw:0,fly:false,landing:false,vy:0,speed:0,ward:0,d:nul
 const SKEY='drachenwelt.v1';let SAVE=null;
 const D=()=>SAVE.stall[SAVE.active];
 function newSave(dr){return{v:2,gold:20,fruit:3,bait:0,rep:{dorf:0,clan:0},stall:[dr],active:0,nextId:2,pos:[0,6],tod:.32,q:{},jobs:{},obst:{},book:{},ach:{},daily:{},boss:{},bio:[],stats:{wins:0,tames:0,obst:0,quests:0,ways:{},days:0,tourn:0},track:null,shinySeen:0}}
-function fix(s){if(!s)return null;s.scales??=0;s.scl??={};s.chest??={};s.eggs??=[];s.home??=null;s.wake??={};s.wakeT??={};s.ur??=0;s.nest??={};s.hyb??={};s.breed??={d:'',n:0};return s}
+function fix(s){if(!s)return null;s.scales??=0;s.scl??={};s.chest??={};s.eggs??=[];s.home??=null;s.wake??={};s.wakeT??={};s.ur??=0;s.nest??={};s.hyb??={};s.breed??={d:'',n:0};s.inv??={};return s}
 function migrate(s){if(!s)return null;if(s.v===2&&s.stall&&s.stall.length)return s;if(s.el&&s.lvl&&EL[s.el]){const n=newSave({id:1,name:s.name||EL[s.el].nm,el:s.el,lvl:s.lvl,xp:s.xp||0,hp:s.hp,sk:[0,0,0],look:null,shiny:0});n.pos=s.pos||[0,6];n.stats.wins=s.wins||0;return n}return null}
 function persist(){if(!SAVE)return;if(PL.d)SAVE.pos=[+PL.pos.x.toFixed(1),+PL.pos.z.toFixed(1)];SAVE.tod=G.tod;try{localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}}
 const maxHp=(dr=D())=>fighter({...dr,hp:null}).maxHp;
@@ -242,7 +242,7 @@ function setQuality(q,regen){G.q=q;const Q=QS[q];W.R=Q.R;W.lim=Q.lim;W.seg=Q.seg
  W.fogBase=[Q.fr*CH*.42,Q.fr*CH*1.02+20];W.tmat&&(W.tmat.needsUpdate=true);W.dmat&&(W.dmat.needsUpdate=true);SMAT.needsUpdate=true;
  try{localStorage.setItem('drachenwelt.q2',q)}catch(e){}
  if(regen&&worldReady){for(const ch of W.chunks.values())disposeChunk(ch);W.chunks.clear();manageChunks(PL.pos.x,PL.pos.z,true)}resize()}
-function placePlayerDragon(){if(PL.d)PL.d.dispose();const dr=D();PL.d=new Dragon(dr.el,stageOf(dr.lvl),11+dr.id,{look:dr.look,shiny:dr.shiny,leg:dr.leg,el2:dr.el2,scale:dr.leg?1.1:1});scene.add(PL.d.root);if(!PL.sh)PL.sh=mkShadow();PL.d.root.position.copy(PL.pos);PL.d.root.rotation.y=PL.yaw}
+function placePlayerDragon(){if(PL.d)PL.d.dispose();const dr=D();PL.d=new Dragon(dr.el,stageOf(dr.lvl),11+dr.id,{look:dr.look,shiny:dr.shiny,leg:dr.leg,el2:dr.el2,eq:dr.eq,scale:dr.leg?1.1:1});PL.walk=1+eqBonus(dr).walk;scene.add(PL.d.root);if(!PL.sh)PL.sh=mkShadow();PL.d.root.position.copy(PL.pos);PL.d.root.rotation.y=PL.yaw}
 function enterWorld(){buildWorld();buildNestUp();G.tod=SAVE.tod??.32;PL.pos.set(SAVE.pos[0],0,SAVE.pos[1]);PL.fly=false;PL.landing=false;PL.speed=0;PL.ward=2;manageChunks(PL.pos.x,PL.pos.z,true);PL.pos.y=Math.max(gh(PL.pos.x,PL.pos.z),WATER);placePlayerDragon();
  for(const dr of SAVE.stall)if(dr.hp==null)dr.hp=maxHp(dr);for(const id in QPOS)siteMesh(id);updLairs(true);
  G.mode='explore';G.paused=false;show('hud');hudUpdate(true);camera.position.copy(PL.pos.clone().add(V(-Math.sin(PL.yaw)*12,8,-Math.cos(PL.yaw)*12)));persist()}
@@ -250,7 +250,7 @@ const keys=new Set(),joy={x:0,y:0,id:null},hold={up:0,dn:0};
 function toggleFly(){if(G.mode!=='explore'||G.paused)return;AU.init();if(PL.fly)PL.landing=true;else{PL.fly=true;PL.landing=false;PL.vy=7;AU.whoosh()}}
 function explore(dt){const d=PL.d,sc=d.S;let f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)+joy.y,tr=(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)-(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-joy.x;
  f=clamp(f,-1,1);tr=clamp(tr,-1,1);const run=keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(joy.x,joy.y)>.88;
- PL.yaw+=tr*(PL.fly?1.6:2.3)*dt;const top=PL.fly?17+3*sc:(run?10:5.5)*(.85+.15*sc),tsp=f*(f<0?.5:1)*top;PL.speed=lerp(PL.speed,tsp,Math.min(1,dt*(PL.fly?1.8:5)));
+ PL.yaw+=tr*(PL.fly?1.6:2.3)*dt;const top=(PL.fly?17+3*sc:(run?10:5.5)*(.85+.15*sc))*(PL.walk||1),tsp=f*(f<0?.5:1)*top;PL.speed=lerp(PL.speed,tsp,Math.min(1,dt*(PL.fly?1.8:5)));
  const ox=PL.pos.x,oz=PL.pos.z;PL.pos.x+=Math.sin(PL.yaw)*PL.speed*dt;PL.pos.z+=Math.cos(PL.yaw)*PL.speed*dt;const g=gh(PL.pos.x,PL.pos.z);
  if(!PL.fly){const lim=g<WATER-.4*sc;PL.pos.y=lim?WATER-.38*sc:g;if(lim)PL.speed*=.97;
   playerPush(d,sc,PL.pos.y+.6*sc);
@@ -446,7 +446,7 @@ BT.end=async function(res){const w=this.w,o=this.o,pd=PL.d,dr=D();this.on=false;
   const nw=SAVE.stats.wins;ach('sieg1');if(nw>=10)ach('sieg10');if(nw>=50)ach('sieg50');if(nw>=150)ach('sieg150');if(w.alpha)ach('alpha');if(this.swapped)ach('wechsel');if(!CTX.day)ach('nacht');if(['gewitter','schnee','sandsturm'].includes(CTX.wx))ach('wetter');
   for(const j of Object.values(SAVE.jobs))if(j.el===ef.el&&j.have<j.n)j.have++;
   ttl=o.kind==='boss'?'Der Hort ist dein!':'Sieg!';txt='+'+gain+' Erfahrung · +'+gold+' Gold.'+(ups?' '+esc(dr.name)+' erreicht Level '+dr.lvl+'!':'')+(stageOf(dr.lvl)>pd.stage?' Etwas verändert sich …':'');
-  if(o.wake){const first=!SAVE.wake[w.el];SAVE.wake[w.el]=(SAVE.wake[w.el]||0)+1;SAVE.wakeT[w.el]=today();SAVE.ur+=first?3:1;txt+=first?' Dazu 3 Urschuppen und ein Boss-Ei!':' Dazu eine Urschuppe.';if(first)setTimeout(()=>giveEgg(w.el,{leg:1}),1800);ach('erwacht1');if(BOSS.every(b=>SAVE.wake[b.el]))ach('erwacht8');buildNestUp()}
+  if(o.wake){const first=!SAVE.wake[w.el];SAVE.wake[w.el]=(SAVE.wake[w.el]||0)+1;SAVE.wakeT[w.el]=today();SAVE.ur+=first?3:1;txt+=first?' Dazu 3 Urschuppen und ein Boss-Ei!':' Dazu eine Urschuppe.';if(!first){const rr=Math.random(),k=rr<.2?randItem(3):rr<.8?randItem(2):null;if(k){addItem(k);txt+=' Beute: '+ITEMS[k].n+'!'}}if(first)setTimeout(()=>giveEgg(w.el,{leg:1}),1800);ach('erwacht1');if(BOSS.every(b=>SAVE.wake[b.el]))ach('erwacht8');buildNestUp()}
   else if(o.kind==='boss'){SAVE.boss[w.el]=1;SAVE.fruit+=3;txt+=' Dazu drei Drachenfrüchte und eine legendäre Sammelkarte.';ach('boss1');buildNestUp();if(Object.keys(SAVE.boss).length>=8){ach('boss8');txt+=' Die Erde bebt … die Urdrachen erwachen in ihren Horten!'}}
   if(o.kind==='wild'){DEF.set(w.key,performance.now()+120000);let ch=.3+(SAVE.bait?.25:0)+Math.min(.2,SAVE.rep.clan*.01);if(w.alpha)ch*=.5;if(w.shiny)ch=Math.max(ch,.5);if(SAVE.bait)SAVE.bait--;if(Math.random()<ch&&SAVE.stall.length<12)joined=w}}
  else if(res==='lose'){dr.hp=Math.round(maxHp()*.3);ttl='Niederlage';txt=esc(dr.name)+' ist erschöpft und zieht sich zurück. Mit etwas Ruhe – oder am Nest – kommen die Kräfte zurück.';if(o.w)o.w.ward=8}
@@ -481,7 +481,7 @@ function dailyDone(res){const I=dailyInfo();CTX.rule=null;if(res!=='win'){toast(
 function openPan(title,html){$('pT').textContent=title;$('pB').innerHTML=html;$('pB').scrollTop=0;ov('pan',true);if(G.mode==='explore')G.paused=true}
 function closePan(){ov('pan',false);if(G.mode==='explore'&&!$('dlg').classList.contains('on'))G.paused=false;G.panel=null}
 const dot=el=>'<i class="eb" style="background:'+EL[el].glow+'"></i>';
-function panStall(){G.panel=panStall;const rows=SAVE.stall.map((dr,i)=>{const mx=maxHp(dr),act=i===SAVE.active;return '<div class="srow2'+(act?' act':'')+'"><div><b>'+dot(dr.el)+esc(dr.name)+(dr.shiny?' ✦':'')+(dr.leg?' ♛':'')+'</b><small>'+(dr.leg?'legendärer ':'')+speciesName(dr)+(dr.el2?' ('+EL[dr.el].n+'/'+EL[dr.el2].n+')':'')+' · Lv '+dr.lvl+' · '+STAGE_N[stageOf(dr.lvl)]+(skillPts(dr)?' · '+skillPts(dr)+' Punkte frei':'')+'</small><div class="bar hp sm"><i style="width:'+(dr.hp/mx*100)+'%"></i></div></div><div class="sbtn">'+(act?'<span class="chip">Aktiv</span>':'<button data-a="sw" data-v="'+i+'">Wählen</button>')+'<button data-a="card" data-v="'+i+'">Karte</button><button data-a="code" data-v="'+i+'">Code</button><button data-a="ren" data-v="'+i+'">Name</button>'+(act?'':'<button data-a="rel" data-v="'+i+'">Freilassen</button>')+'</div></div>'}).join('');
+function panStall(){G.panel=panStall;const rows=SAVE.stall.map((dr,i)=>{const mx=maxHp(dr),act=i===SAVE.active;return '<div class="srow2'+(act?' act':'')+'"><div><b>'+dot(dr.el)+esc(dr.name)+(dr.shiny?' ✦':'')+(dr.leg?' ♛':'')+'</b><small>'+(dr.leg?'legendärer ':'')+speciesName(dr)+(dr.el2?' ('+EL[dr.el].n+'/'+EL[dr.el2].n+')':'')+' · Lv '+dr.lvl+' · '+STAGE_N[stageOf(dr.lvl)]+(skillPts(dr)?' · '+skillPts(dr)+' Punkte frei':'')+'</small><div class="bar hp sm"><i style="width:'+(dr.hp/mx*100)+'%"></i></div></div><div class="sbtn">'+(act?'<span class="chip">Aktiv</span>':'<button data-a="sw" data-v="'+i+'">Wählen</button>')+'<button data-a="eq" data-v="'+i+'">Ausrüstung</button><button data-a="card" data-v="'+i+'">Karte</button><button data-a="code" data-v="'+i+'">Code</button><button data-a="ren" data-v="'+i+'">Name</button>'+(act?'':'<button data-a="rel" data-v="'+i+'">Freilassen</button>')+'</div></div>'}).join('');
  const eg=SAVE.eggs.map(e=>'<div class="srow2"><div><b>'+dot(e.el)+eggName(e)+'</b><small>schlüpft nach '+eggNeed()+' gewonnenen Kämpfen · '+Math.min(eggNeed(),e.w)+' von '+eggNeed()+'</small></div></div>').join('');
  openPan('Drachen-Stall ('+SAVE.stall.length+' von 12)','<p class="note">Mit <b>Wählen</b> wechselst du, welcher Drache mit dir unterwegs ist – das geht hier jederzeit, über den Knopf „Drachen“ oben rechts oder an einem Stall (am Nest und in jedem Dorf, Zeichen „S“). Im Kampf hilft „Drachen wechseln“. Die anderen Drachen warten im Gehege neben dem Nest und erholen sich langsam.</p>'+rows+eg+'<div class="pfoot2"><button data-a="trk" data-v="st">Weg zum nächsten Stall</button><button data-a="import" class="pri">Drachen-Code eingeben</button></div>')}
 function panSkills(){G.panel=panSkills;const dr=D(),pts=skillPts(dr),sk=dr.sk||(dr.sk=[0,0,0]),nearNest=Math.hypot(PL.pos.x,PL.pos.z)<10;
@@ -524,7 +524,7 @@ async function scanCam(){const v=$('scanV');try{const s=await navigator.mediaDev
 /* ================= Paket 9: Sammelkarten ================= */
 const RAR=[['Gewöhnlich','#9aa3a0'],['Selten','#4fb3e8'],['Episch','#b45cff'],['Legendär','#ffb238']];
 function rarity(dr){const s=stageOf(dr.lvl);let r=dr.boss?3:s>=5?3:s>=4?2:s>=3?1:0;return r}
-function snapshot(dr,size){const st=dr.boss?5:stageOf(dr.lvl),d=new Dragon(dr.el,st,7,{look:dr.look,shiny:dr.shiny,leg:dr.leg,el2:dr.el2}),sc=new THREE.Scene();sc.background=C(EL[dr.el].stripe).lerp(C('#0b1513'),.55);
+function snapshot(dr,size){const st=dr.boss?5:stageOf(dr.lvl),d=new Dragon(dr.el,st,7,{look:dr.look,shiny:dr.shiny,leg:dr.leg,el2:dr.el2,eq:dr.eq}),sc=new THREE.Scene();sc.background=C(EL[dr.el].stripe).lerp(C('#0b1513'),.55);
  sc.add(new THREE.HemisphereLight('#ffffff','#22302a',1.2));const k=new THREE.DirectionalLight('#fff0dc',2.6);k.position.set(4,7,6);sc.add(k);const rim=new THREE.DirectionalLight(EL[dr.el].glow,2.5);rim.position.set(-5,3,-6);sc.add(rim);
  sc.add(d.root);d.play('roar',100);d.update(.01);d.t+=20;d.update(.01);const cam=new THREE.PerspectiveCamera(34,1,.1,100),dist=d.len*1.05+1.2;cam.position.set(Math.sin(.75)*dist,d.h*.65+dist*.18,Math.cos(.75)*dist);cam.lookAt(0,d.h*.5,0);
  const pr=renderer.getPixelRatio(),S=Math.min(size,Math.floor(Math.min(cv.width,cv.height)/pr));renderer.setViewport(0,0,S,S);renderer.setScissor(0,0,S,S);renderer.setScissorTest(true);renderer.render(sc,cam);
@@ -586,7 +586,7 @@ function buildStall(){const mb=new MB(mulberry(77)),wood=C('#7a5232'),wood2=C('#
  const spr=new THREE.Sprite(MARK.S);spr.scale.set(1.6,1.6,1);spr.position.set(PADC.x-9.6,2.4+4.4,PADC.z);scene.add(spr);STALLS.unshift({x:PADC.x-10,z:PADC.z,n:'Stall am Nest',spr})}
 function refreshPaddock(){if(!SAVE||!worldReady)return;const others=SAVE.stall.filter((d,i)=>i!==SAVE.active).sort((a,b)=>b.lvl-a.lvl).slice(0,5),sig=others.map(d=>d.id+':'+stageOf(d.lvl)+':'+d.el+':'+JSON.stringify(d.look)).join(',');if(sig===PAD.sig)return;PAD.sig=sig;
  for(const p of PAD.list){p.d.dispose();p.sh.removeFromParent()}
- PAD.list=others.map((dr,k)=>{const d=new Dragon(dr.el,stageOf(dr.lvl),11+dr.id,{look:dr.look,shiny:dr.shiny,leg:dr.leg,el2:dr.el2,scale:dr.leg?.78:.7}),a=k/Math.max(1,others.length)*TAU,pos=V(PADC.x-1+Math.cos(a)*3.5,2.4,PADC.z+Math.sin(a)*3.5);d.root.position.copy(pos);scene.add(d.root);const sh=mkShadow();sh.scale.setScalar(d.len*.55);sh.position.set(pos.x,2.46,pos.z);return{d,dr,pos,tgt:pos.clone(),tm:Math.random()*3,yaw:a,sh}})}
+ PAD.list=others.map((dr,k)=>{const d=new Dragon(dr.el,stageOf(dr.lvl),11+dr.id,{look:dr.look,shiny:dr.shiny,leg:dr.leg,el2:dr.el2,eq:dr.eq,scale:dr.leg?.78:.7}),a=k/Math.max(1,others.length)*TAU,pos=V(PADC.x-1+Math.cos(a)*3.5,2.4,PADC.z+Math.sin(a)*3.5);d.root.position.copy(pos);scene.add(d.root);const sh=mkShadow();sh.scale.setScalar(d.len*.55);sh.position.set(pos.x,2.46,pos.z);return{d,dr,pos,tgt:pos.clone(),tm:Math.random()*3,yaw:a,sh}})}
 function updPaddock(dt){if(Math.hypot(PL.pos.x-PADC.x,PL.pos.z-PADC.z)>80)return;for(const p of PAD.list){p.tm-=dt;if(p.tm<=0){p.tm=2+Math.random()*4;if(Math.random()<.6){const a=Math.random()*TAU,r=Math.random()*4.5;p.tgt.set(PADC.x-1+Math.cos(a)*r,2.4,PADC.z+Math.sin(a)*r)}else if(Math.random()<.25)p.d.play('roar',1.2)}
  const dx=p.tgt.x-p.pos.x,dz=p.tgt.z-p.pos.z,dd=Math.hypot(dx,dz);let mvd=0;if(dd>.3){p.yaw=angLerp(p.yaw,Math.atan2(dx,dz),dt*3);const v=Math.min(1.1*dt,dd);p.pos.x+=Math.sin(p.yaw)*v;p.pos.z+=Math.cos(p.yaw)*v;mvd=1}
  p.d.spd=mvd?.3:0;p.d.mode='idle';p.d.root.position.copy(p.pos);p.d.root.rotation.y=p.yaw;p.sh.position.set(p.pos.x,2.46,p.pos.z);p.d.update(dt)}}
@@ -761,7 +761,7 @@ function scaleTick(dt){const P=PL.pos,t=performance.now()/1000;for(const ch of W
   s.m.removeFromParent();ch.scales.splice(i,1);SAVE.scl[s.key]=1;SAVE.scales++;fx.burst(s.el,V(s.x,s.h+1,s.z),20,.8);AU.coin();toast('Drachenschuppe gefunden ('+SAVE.scales+')');if(SAVE.scales>=50)ach('schuppe50');hudUpdate(true)}}}}
 function openChest(c,ch){if(SAVE.chest[c.key])return;SAVE.chest[c.key]=1;c.m.userData.lid.rotation.x=-1.2;fx.burst('gold',V(c.x,c.h+1,c.z),50,1.4);AU.coin();
  const g=15+Math.round(Math.hypot(c.x,c.z)/12)+Math.floor(Math.random()*20),sc=2+Math.floor(Math.random()*3),fr=Math.random()<.4,bt=Math.random()<.2,egg=Math.random()<.08,o=['+'+g+' Gold','+'+sc+' Schuppen'];
- SAVE.gold+=g;SAVE.scales+=sc;if(fr){SAVE.fruit++;o.push('eine Drachenfrucht')}if(bt){SAVE.bait++;o.push('eine Lockfrucht')}toast('Schatztruhe: '+o.join(', '));if(egg)setTimeout(()=>giveEgg(),1200);
+ SAVE.gold+=g;SAVE.scales+=sc;if(fr){SAVE.fruit++;o.push('eine Drachenfrucht')}if(bt){SAVE.bait++;o.push('eine Lockfrucht')}if(Math.random()<.15){const k=randItem(1);addItem(k);o.push(ITEMS[k].n)}toast('Schatztruhe: '+o.join(', '));if(egg)setTimeout(()=>giveEgg(),1200);
  ch.chests.splice(ch.chests.indexOf(c),1);setTimeout(()=>c.m.removeFromParent(),3000);hudUpdate(true);persist()}
 const MERCH={o:null,t:45};
 function merchMB(){const mb=new MB(mulberry(41)),red=C('#b8321f'),cream=C('#f2ead8');mb.box(V(0,.95,0),1.6,.8,2.6,C('#8a5a32'));for(const s of[1,-1])for(const z of[.85,-.85])mb.loft([V(s*.82,.45,z),V(s*.98,.45,z)],.45,.45,C('#4a3424'),{rad:10});
@@ -806,7 +806,8 @@ const NESTUP=[
  {id:'pool',n:'Heilbecken',d:'Wer hineinsteigt, wird sofort geheilt – zusammen mit allen Drachen im Stall. Im Stall erholen sich Drachen doppelt so schnell.',cost:{g:250,s:8,u:0},pos:[-9,-14]},
  {id:'train',n:'Trainingsplatz',d:'Die Drachen im Stall lernen mit: Sie bekommen ein Drittel der Erfahrung aus jedem Sieg. Dazu Übungskämpfe gegen einen Golem.',cost:{g:400,s:15,u:0},pos:[8,-15],act:'Trainingsplatz: Übungskampf',ar:6},
  {id:'tro',n:'Trophäenhalle',d:'Jeder besiegte Bossdrache bekommt einen leuchtenden Kristall, jeder erwachte eine goldene Krone.',cost:{g:600,s:20,u:1},pos:[-15,9],act:'Trophäenhalle ansehen',ar:6},
- {id:'brut',n:'Brutstätte',d:'Eier schlüpfen schon nach 3 Siegen. Hier kannst du zwei Drachen kreuzen.',cost:{g:800,s:25,u:3},pos:[-19,-3],act:'Brutstätte',ar:5}];
+ {id:'brut',n:'Brutstätte',d:'Eier schlüpfen schon nach 3 Siegen. Hier kannst du zwei Drachen kreuzen.',cost:{g:800,s:25,u:3},pos:[-19,-3],act:'Brutstätte',ar:5},
+ {id:'smith',n:'Schmiede',d:'Hier entstehen Sättel, Rüstungen und Amulette für deine Drachen.',cost:{g:300,s:10,u:0},pos:[-3,17],act:'Schmiede: Ausrüstung herstellen',ar:6}];
 const eggNeed=()=>SAVE&&SAVE.nest.brut?3:5;let NESTG=null,nestHealT=0;
 function buildNestUp(){if(NESTG){NESTG.traverse(o=>o.geometry&&o.geometry.dispose());NESTG.removeFromParent()}for(let i=STRUCT.length-1;i>=0;i--)if(STRUCT[i].nest)STRUCT.splice(i,1);
  NESTG=new THREE.Group();scene.add(NESTG);if(!SAVE)return;const N=SAVE.nest,y=2.4,col=(x,z,r,top)=>STRUCT.push({x,z,r,top,nest:1,y:y});
@@ -820,10 +821,26 @@ function buildNestUp(){if(NESTG){NESTG.traverse(o=>o.geometry&&o.geometry.dispos
   mb.box(V(x,y+4.4,z),9.4,.35,7,stone);mb.loft([V(x,y+4.55,z),V(x,y+6.2,z)],[5.4,.1],[4.2,.1],C('#9a3b2a'),{rad:4,up:new V3(0,0,1),rot:Math.PI/4});
   BOSS.forEach((b,i)=>{const px=x-3+(i%4)*2,pz=z+(i<4?-1.3:1.3);mb.box(V(px,y+.9,pz),.8,1,.8,stone);if(SAVE.boss[b.el])gm.bipyr(V(px,y+1.45,pz),Y,1,.28,C(EL[b.el].glow),5);if(SAVE.wake[b.el])for(let k=0;k<5;k++){const a=k/5*TAU;mb.cone(V(px+Math.cos(a)*.3,y+2.55,pz+Math.sin(a)*.3),Y,.3,.07,gold,4)}});
   NESTG.add(mesh(mb));if(gm.p.length)NESTG.add(new THREE.Mesh(gm.geo(),MATS.glow))}
+ if(N.smith){const[x,z]=NESTUP[4].pos,mb=new MB(mulberry(11)),gm=new MB(mulberry(12)),st=C('#8f887c'),dk=C('#4a4440');mb.box(V(x,y+.9,z),3,1.8,2.2,st);mb.box(V(x,y+1.85,z),3.2,.15,2.4,dk);mb.loft([V(x+.9,y+1.8,z-.5),V(x+.9,y+4.4,z-.5)],.4,.4,st,{rad:6,up:new V3(0,0,1)});
+  gm.box(V(x,y+1.1,z+1.12),1.4,.7,.04,C('#ff8a2a'));gm.ell(V(x+.9,y+4.5,z-.5),.2,.15,.2,C('#ffb84a'),3,5);mb.box(V(x-2.4,y+.45,z+.6),.5,.9,.4,dk);mb.box(V(x-2.4,y+.95,z+.6),1,.22,.4,C('#6a6a72'));col(x,z,1.9,2.2);col(x-2.4,z+.6,.5,1.1);
+  NESTG.add(mesh(mb));NESTG.add(new THREE.Mesh(gm.geo(),MATS.glow))}
  if(N.brut){const[x,z]=NESTUP[3].pos,mb=new MB(mulberry(9)),gm=new MB(mulberry(10));mb.ell(V(x,y+.15,z),2.4,.35,2.4,C('#c9a24a'),4,10);mb.ell(V(x,y+.3,z),1.7,.25,1.7,C('#a8822e'),3,9);
   for(let k=0;k<10;k++){const a=k/10*TAU;mb.bipyr(V(x+Math.cos(a)*2.6,y,z+Math.sin(a)*2.6),Y,.6,.35,C('#5a4a40'),5);gm.ell(V(x+Math.cos(a)*2.6,y+.42,z+Math.sin(a)*2.6),.12,.08,.12,C(k%2?'#ff8a2a':'#ffc04a'),3,5)}
   SAVE.eggs.slice(0,6).forEach((e,i)=>{const a=i/6*TAU+.4,ex=x+Math.cos(a)*.9,ez=z+Math.sin(a)*.9;mb.ell(V(ex,y+.6,ez),.3,.42,.3,C(EL[e.el].glow).lerp(C('#ffffff'),.35),4,8);if(e.leg)gm.ell(V(ex,y+.9,ez),.08,.08,.08,C('#ffd24a'),3,5)});
   NESTG.add(mesh(mb));NESTG.add(new THREE.Mesh(gm.geo(),MATS.glow))}}
+/* ---- Paket 26: Ausrüstung ---- */
+function randItem(t){const L=Object.keys(ITEMS).filter(k=>ITEMS[k].t===t);return L[Math.floor(Math.random()*L.length)]}
+function addItem(k,n=1){SAVE.inv[k]=(SAVE.inv[k]||0)+n}
+const itemRow=k=>'<b>'+ITEMS[k].n+(ITEMS[k].t===3?' ✶':'')+'</b><small>'+SLOT_N[ITEMS[k].slot]+' · '+ITEMS[k].d+'</small>';
+function panSmith(){G.panel=panSmith;const rows=Object.keys(ITEMS).map(k=>{const c=ITEM_COST[ITEMS[k].t];return '<div class="srow2"><div>'+itemRow(k)+'<small>Kosten: '+costTxt(c)+(SAVE.inv[k]?' · im Lager: '+SAVE.inv[k]:'')+'</small></div><div class="sbtn"><button data-a="craft" data-v="'+k+'"'+(canPay(c)?' class="pri"':' disabled')+'>Schmieden</button></div></div>'}).join('');
+ openPan('Schmiede','<p class="note">Du hast '+SAVE.gold+' Gold, '+SAVE.scales+' Schuppen und '+SAVE.ur+' Urschuppen. Fertige Stücke legst du im Stall über „Ausrüstung“ an. Ausrüstung findest du manchmal auch in Truhen und bei den erwachten Urdrachen.</p>'+rows)}
+function craft(k){const c=ITEM_COST[ITEMS[k].t];if(!canPay(c))return;SAVE.gold-=c.g;SAVE.scales-=c.s;SAVE.ur-=c.u;addItem(k);AU.coin();fx.burst('feuer',V(NESTUP[4].pos[0],3.4,NESTUP[4].pos[1]),30,1);toast(ITEMS[k].n+' ist fertig');hudUpdate(true);persist();panSmith()}
+function panEquip(i){G.panel=()=>panEquip(i);const dr=SAVE.stall[i];if(!dr)return;dr.eq=dr.eq||{};const slot=sl=>{const cur=dr.eq[sl],own=Object.keys(SAVE.inv).filter(k=>SAVE.inv[k]>0&&ITEMS[k].slot===sl);
+  return '<div class="srow2"><div><small>'+SLOT_N[sl]+'</small>'+(cur?itemRow(cur):'<b>– leer –</b>')+'</div><div class="sbtn">'+(cur?'<button data-a="uneq" data-v="'+i+':'+sl+'">Ablegen</button>':'')+own.map(k=>'<button data-a="doeq" data-v="'+i+':'+k+'">'+ITEMS[k].n+' ('+SAVE.inv[k]+')</button>').join('')+'</div></div>'};
+ const q=eqBonus(dr),f=fighter(dr);openPan('Ausrüstung: '+dr.name,'<p class="note">Werte mit Ausrüstung: '+f.maxHp+' Lebenspunkte · Angriff '+Math.round(f.atk)+' · Abwehr '+Math.round(f.def)+' · Tempo '+f.spd+(q.walk?' · Welt-Tempo +'+Math.round(q.walk*100)+' %':'')+'</p>'+slot('s')+slot('r')+slot('a')+'<div class="pfoot2"><button data-a="back">Zurück zum Stall</button>'+(SAVE.nest.smith?'':'<small>Baue am Nest eine Schmiede, um selbst Ausrüstung herzustellen.</small>')+'</div>')}
+function setEq(i,sl,k){const dr=SAVE.stall[i];dr.eq=dr.eq||{};const old=dr.eq[sl];if(old)addItem(old);if(k){if(!SAVE.inv[k])return;SAVE.inv[k]--;dr.eq[sl]=k}else delete dr.eq[sl];
+ const mx=maxHp(dr);dr.hp=Math.min(dr.hp,mx);if(i===SAVE.active)placePlayerDragon();PAD.sig='';refreshPaddock();
+ if(['s','r','a'].every(x=>dr.eq[x]))ach('ausr1');if(['s','r','a'].every(x=>dr.eq[x]&&ITEMS[dr.eq[x]].t===3))ach('ausrur');AU.click();persist();panEquip(i)}
 function nestTick(dt){if(!SAVE.nest.pool)return;const[x,z]=NESTUP[0].pos;nestHealT-=dt;if(nestHealT>0||Math.hypot(PL.pos.x-x,PL.pos.z-z)>3.2||PL.fly)return;nestHealT=1;
  let any=0;for(const s of SAVE.stall){const m=maxHp(s);if(s.hp<m){s.hp=m;any=1}}if(any){fx.burst('wasser',PL.d.chest(),30,1);AU.coin();toast('Das Heilbecken stärkt alle deine Drachen');hudUpdate(true)}}
 function canPay(c){return SAVE.gold>=c.g&&SAVE.scales>=c.s&&SAVE.ur>=c.u}
@@ -832,7 +849,7 @@ function panNest(){G.panel=panNest;const rows=NESTUP.map(u=>{const has=SAVE.nest
  openPan('Nest ausbauen','<p class="note">Du hast '+SAVE.gold+' Gold, '+SAVE.scales+' Schuppen und '+SAVE.ur+' Urschuppen. Urschuppen gibt es bei den erwachten Urdrachen.</p>'+rows)}
 function nestBuild(id){const u=NESTUP.find(x=>x.id===id);if(!u||SAVE.nest[id]||!canPay(u.cost))return;SAVE.gold-=u.cost.g;SAVE.scales-=u.cost.s;SAVE.ur-=u.cost.u;SAVE.nest[id]=1;buildNestUp();
  fx.burst('stein',V(u.pos[0],3,u.pos[1]),50,2);AU.fanfare();toast(u.n+' ist fertig!');if(NESTUP.every(x=>SAVE.nest[x.id]))ach('nestvoll');else ach('nest1');hudUpdate(true);persist();panNest()}
-function u_act(u){if(u.id==='train')trainDlg();else if(u.id==='tro')panTro();else if(u.id==='brut')panBrut()}
+function u_act(u){if(u.id==='train')trainDlg();else if(u.id==='tro')panTro();else if(u.id==='brut')panBrut();else if(u.id==='smith')panSmith()}
 function trainDlg(){const lv=D().lvl;dlg('Trainingsplatz','<p>Ein Übungsgolem aus Stein stellt sich deinem Drachen (Lv '+lv+'). Übungskämpfe geben etwas weniger Erfahrung und kein Gold – verlieren kostet nichts.</p>',[{t:'Übungskampf',cls:'pri',fn:()=>BT.start({kind:'training',foe:{name:'Übungsgolem',el:['stein','eis','sand','feuer','wasser','sturm','blitz','schatten'][Math.floor(Math.random()*8)],lvl:lv,hpMul:.85,scale:.9}})},{t:'Später',fn:null}])}
 function panTro(){G.panel=panTro;const rows=BOSS.map(b=>'<div class="srow2"><div><b>'+dot(b.el)+esc(b.n)+(SAVE.wake[b.el]?' 👑':'')+'</b><small>'+(SAVE.boss[b.el]?'besiegt':'noch nicht besiegt')+(SAVE.wake[b.el]?' · erwacht '+SAVE.wake[b.el]+'× besiegt':'')+'</small></div></div>').join(''),legs=SAVE.stall.filter(d=>d.leg);
  openPan('Trophäenhalle','<p class="note">'+SAVE.stats.wins+' Siege · '+Object.keys(SAVE.ach||{}).length+' Erfolge · '+SAVE.stall.length+' Drachen im Stall'+(legs.length?' · legendär: '+legs.map(d=>esc(d.name)).join(', '):'')+'</p>'+rows)}
@@ -860,7 +877,7 @@ function worldTick(dt){wt2-=dt;if(wt2<=0){wt2=.5;manageCritters();manageSites();
 
 /* ================= Klick-Verteilung ================= */
 const A={
- nbuild:v=>nestBuild(v),breed:()=>breed(),
+ nbuild:v=>nestBuild(v),breed:()=>breed(),craft:v=>craft(v),eq:v=>panEquip(+v),back:()=>panStall(),doeq:v=>{const[i,k]=v.split(':');setEq(+i,ITEMS[k].slot,k)},uneq:v=>{const[i,sl]=v.split(':');setEq(+i,sl,null)},
  sw:v=>{SAVE.active=+v;placePlayerDragon();hudUpdate(true);persist();panStall();toast(D().name+' ist jetzt unterwegs')},
  card:v=>showCard(SAVE.stall[+v]),code:v=>panCode(+v),import:()=>panImport(),
  ren:v=>{const dr=SAVE.stall[+v];dlg('Neuer Name','<input id="renIn" maxlength="14" value="'+esc(dr.name)+'">',[{t:'Speichern',cls:'pri',fn:()=>{const n=$('renIn').value.trim();if(n)dr.name=n.slice(0,14);hudUpdate(true);persist();panStall()}},{t:'Abbrechen',fn:()=>panStall()}])},

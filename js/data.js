@@ -64,8 +64,8 @@ export const BAL={lvlMix:0,lvlF:.045,healCore:.4,burnCore:.6,heal:.29,armor:.09,
 export function mods(dr){const m={atk:1,def:1,hp:1,spd:0,en0:40,regen:15,crit:.05,critM:1.5,pw:[0,0,0,0],cs:[0,0,0,0],cdm:[0,0,0,0],core:1,thorns:0,life:0};
  const sk=dr.sk||[0,0,0];for(let p=0;p<3;p++)for(let t=0;t<sk[p];t++)TREE[p][t].f(m);
  const d=lookDelta(dr.look);m.hp*=1+d.hp/100;m.spd+=d.spd;m.def*=1+d.def/100;m.atk*=1+d.atk/100;return m}
-export function fighter(dr,o={}){const [hp,a,df,sp]=EL[dr.el].stats,k=1+.09*(dr.lvl-1),m=mods(dr),lg=dr.leg?1.08:1;let mx=Math.round(hp*k*m.hp*(o.hpMul||1)*(dr.leg?1.1:1));
- const f={name:dr.name,el:dr.el,el2:dr.el2||null,lvl:dr.lvl,maxHp:mx,hp:(dr.hp==null||o.full)?mx:clamp(Math.round(dr.hp),1,mx),atk:a*k*m.atk*(o.atkMul||1)*lg,def:df*k*m.def*lg,spd:sp+m.spd,en:m.en0,cd:[0,0,0,0],st:{},m,boss:!!o.boss};
+export function fighter(dr,o={}){const [hp,a,df,sp]=EL[dr.el].stats,k=1+.09*(dr.lvl-1),m=mods(dr),lg=dr.leg?1.08:1,q=eqBonus(dr);m.crit+=q.crit;m.en0+=q.en0;let mx=Math.round(hp*k*m.hp*(o.hpMul||1)*(dr.leg?1.1:1)*(1+q.hp));
+ const f={name:dr.name,el:dr.el,el2:dr.el2||null,lvl:dr.lvl,maxHp:mx,hp:(dr.hp==null||o.full)?mx:clamp(Math.round(dr.hp),1,mx),atk:a*k*m.atk*(o.atkMul||1)*lg*(1+q.atk),def:df*k*m.def*lg*(1+q.def),spd:sp+m.spd+q.spd,en:m.en0,cd:[0,0,0,0],st:{},m,boss:!!o.boss};
  if(CTX.rule==='energie')f.en=100;if(CTX.rule==='glas'){f.atk*=1.5;f.maxHp=Math.round(f.maxHp*.6);f.hp=Math.min(f.hp,f.maxHp)}
  return f}
 export const mv=(f,i)=>{const h=f.el2&&i===1,b=h?{...MOVES[f.el2][1],elx:f.el2}:MOVES[f.el][i],m=f.m;return{...b,pow:b.pow?b.pow+m.pw[i]:0,cost:Math.max(0,b.cost+m.cs[i]),cd:b.cd?Math.max(b.self?3:1,b.cd+m.cdm[i]):0}};
@@ -188,6 +188,22 @@ const HYB0={'feuer+wasser':'Dampf','feuer+eis':'Frostfeuer','feuer+sturm':'Glutw
  'eis+sturm':'Blizzard','eis+sand':'Tundra','eis+blitz':'Polarlicht','eis+stein':'Permafrost','eis+schatten':'Nordnacht',
  'sturm+sand':'Sandsturm','sturm+blitz':'Donnersturm','sturm+stein':'Gipfel','sturm+schatten':'Nebel',
  'sand+blitz':'Fulgurit','sand+stein':'Canyon','sand+schatten':'Mumien','blitz+stein':'Erz','blitz+schatten':'Irrlicht','stein+schatten':'Obsidian'};
+// Paket 26: Ausrüstung – Slot s Sattel, r Rüstung, a Amulett; t Stufe 1–3 (3 = Ur-Ausrüstung)
+export const ITEMS={
+ sattel1:{slot:'s',t:1,n:'Ledersattel',walk:.1,d:'+10 % Tempo in der Welt'},
+ sattel2:{slot:'s',t:2,n:'Reitsattel',walk:.2,spd:1,d:'+20 % Tempo in der Welt, +1 Kampftempo'},
+ sattel3:{slot:'s',t:3,n:'Drachenreitersattel',walk:.3,spd:2,en0:10,d:'+30 % Tempo, +2 Kampftempo, +10 Start-Energie'},
+ panzer1:{slot:'r',t:1,n:'Schuppenpanzer',def:.08,d:'+8 % Abwehr'},
+ panzer2:{slot:'r',t:2,n:'Eisenpanzer',def:.14,hp:.05,d:'+14 % Abwehr, +5 % Lebenspunkte'},
+ panzer3:{slot:'r',t:3,n:'Urpanzer',def:.2,hp:.1,d:'+20 % Abwehr, +10 % Lebenspunkte'},
+ leben:{slot:'a',t:1,n:'Lebensstein',hp:.12,gem:'#5fe07a',d:'+12 % Lebenspunkte'},
+ kraft:{slot:'a',t:2,n:'Kraftstein',atk:.1,gem:'#ff6a3a',d:'+10 % Angriff'},
+ glueck:{slot:'a',t:2,n:'Glücksstein',crit:.08,gem:'#ffd24a',d:'+8 % Chance auf kritische Treffer'},
+ energie:{slot:'a',t:1,n:'Energiestein',en0:25,gem:'#5ab4ff',d:'+25 Start-Energie'},
+ urherz:{slot:'a',t:3,n:'Urherz',hp:.1,atk:.1,crit:.05,gem:'#c07bff',d:'+10 % Lebenspunkte, +10 % Angriff, +5 % kritische Treffer'}};
+export const ITEM_COST=[null,{g:150,s:5,u:0},{g:400,s:15,u:0},{g:700,s:20,u:3}];
+export const SLOT_N={s:'Sattel',r:'Rüstung',a:'Amulett'};
+export function eqBonus(dr){const o={hp:0,atk:0,def:0,spd:0,crit:0,en0:0,walk:0};for(const k of Object.values(dr.eq||{})){const it=ITEMS[k];if(!it)continue;for(const x in o)o[x]+=it[x]||0}return o}
 export const hybKey=(a,b)=>ELS.indexOf(a)<ELS.indexOf(b)?a+'+'+b:b+'+'+a;
 export const hybName=(a,b)=>HYB0[hybKey(a,b)]||'Misch';
 export const HYB_N=Object.keys(HYB0).length;
@@ -201,7 +217,7 @@ export const ACH=[
  {id:'sieg1',n:'Erster Sieg',d:'Gewinne deinen ersten Kampf.'},{id:'sieg10',n:'Kampferprobt',d:'Gewinne 10 Kämpfe.'},{id:'sieg50',n:'Drachenbändiger',d:'Gewinne 50 Kämpfe.'},{id:'sieg150',n:'Legende',d:'Gewinne 150 Kämpfe.'},
  {id:'stufe3',n:'Erwachsen',d:'Ein Drache erreicht die Stufe „Drache“.'},{id:'stufe5',n:'Urgewalt',d:'Ein Drache erreicht die Stufe „Urdrache“.'},
  {id:'zahm1',n:'Neuer Freund',d:'Zähme deinen ersten wilden Drachen.'},{id:'zahm8',n:'Alle Elemente',d:'Habe Drachen aller acht Elemente im Stall.'},
- {id:'alpha',n:'Alphatier',d:'Besiege einen Alpha-Drachen.'},{id:'boss1',n:'Hortstürmer',d:'Besiege einen Bossdrachen.'},{id:'boss8',n:'Herr der Horte',d:'Besiege alle acht Bossdrachen.'},{id:'erwacht1',n:'Urzeitjäger',d:'Besiege einen erwachten Urdrachen.'},{id:'erwacht8',n:'Bezwinger der Urzeit',d:'Besiege alle acht erwachten Urdrachen.'},{id:'legende',n:'Legendärer Hüter',d:'Brüte einen legendären Drachen aus einem Boss-Ei aus.'},{id:'nest1',n:'Baumeister',d:'Baue dein Nest zum ersten Mal aus.'},{id:'nestvoll',n:'Drachenburg',d:'Baue alle vier Teile des Nests.'},{id:'zucht1',n:'Züchter',d:'Brüte deinen ersten Mischdrachen aus.'},{id:'zucht10',n:'Meisterzüchter',d:'Entdecke 10 verschiedene Mischdrachen.'},
+ {id:'alpha',n:'Alphatier',d:'Besiege einen Alpha-Drachen.'},{id:'boss1',n:'Hortstürmer',d:'Besiege einen Bossdrachen.'},{id:'boss8',n:'Herr der Horte',d:'Besiege alle acht Bossdrachen.'},{id:'erwacht1',n:'Urzeitjäger',d:'Besiege einen erwachten Urdrachen.'},{id:'erwacht8',n:'Bezwinger der Urzeit',d:'Besiege alle acht erwachten Urdrachen.'},{id:'legende',n:'Legendärer Hüter',d:'Brüte einen legendären Drachen aus einem Boss-Ei aus.'},{id:'nest1',n:'Baumeister',d:'Baue dein Nest zum ersten Mal aus.'},{id:'nestvoll',n:'Drachenburg',d:'Baue alle vier Teile des Nests.'},{id:'zucht1',n:'Züchter',d:'Brüte deinen ersten Mischdrachen aus.'},{id:'zucht10',n:'Meisterzüchter',d:'Entdecke 10 verschiedene Mischdrachen.'},{id:'ausr1',n:'Gut gerüstet',d:'Rüste einen Drachen in allen drei Plätzen aus.'},{id:'ausrur',n:'Urzeitrüstung',d:'Rüste einen Drachen mit drei Ur-Stücken aus.'},
  {id:'quest1',n:'Helfer in der Not',d:'Schließe eine Dorfquest ab.'},{id:'quest6',n:'Held der Dörfer',d:'Schließe alle sechs Dorfquests ab.'},{id:'wege3',n:'Viele Wege',d:'Löse Quests auf allen drei Wegen: Kampf, Kraft und Gespräch.'},
  {id:'hind5',n:'Wegbereiter',d:'Räume fünf Hindernisse mit Elementkraft aus dem Weg.'},{id:'biome',n:'Weltenbummler',d:'Besuche alle neun Gebiete.'},
  {id:'nacht',n:'Nachtschwärmer',d:'Gewinne einen Kampf bei Nacht.'},{id:'wetter',n:'Wetterfest',d:'Gewinne einen Kampf bei Gewitter, Schnee oder Sandsturm.'},

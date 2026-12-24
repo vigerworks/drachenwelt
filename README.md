@@ -9,6 +9,12 @@ Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren�
 - **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · T Drachen wechseln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4, 5 für eine Drachenfrucht, 6 zum Wechseln
 - **Handy:** Joystick links, Knöpfe rechts, Wischen dreht die Kamera, der orange Knopf unten zum Sprechen und Handeln
 
+## Version 1.6.0 – Paket 26: Ausrüstung
+- **Drei Plätze je Drache:** Sattel, Rüstung, Amulett – angelegt im Stall über „Ausrüstung“, sichtbar am Drachen (Sattel mit Decke, Schulter- und Brustplatten, leuchtender Edelstein an der Brust).
+- **11 Stücke in drei Stufen:** Ledersattel, Reitsattel, Drachenreitersattel (schneller in der Welt, mehr Kampftempo), Schuppen-, Eisen- und Urpanzer (Abwehr, Lebenspunkte), Lebens-, Kraft-, Glücks- und Energiestein sowie das Urherz (Lebenspunkte, Angriff, kritische Treffer).
+- **Woher:** Schmiede als fünfter Nest-Ausbau (300 Gold, 10 Schuppen) – Stufe 1: 150 Gold, 5 Schuppen; Stufe 2: 400 Gold, 15 Schuppen; Ur-Stufe: 700 Gold, 20 Schuppen, 3 Urschuppen. Dazu Funde in Truhen (15 %) und bei wiederholten Siegen über erwachte Urdrachen.
+- 2 neue Erfolge (41 insgesamt): Gut gerüstet, Urzeitrüstung.
+
 ## Version 1.5.0 – Paket 25: Drachenzucht
 In der Brutstätte lassen sich zwei Drachen ab Level 10 mit verschiedenen Elementen kreuzen (200 Gold, 5 Schuppen, bis zu 3 Zuchten am Tag; die Eltern bleiben unverändert). Das Ei schlüpft wie jedes andere.
 - **28 Mischdrachen**, je einer pro Elementpaar: Dampf, Magma, Plasma, Glas, Glutwind, Frostfeuer, Höllen, Gletscher, Taifun, Schlamm, Gewitter, Korallen, Tiefsee, Blizzard, Tundra, Polarlicht, Permafrost, Nordnacht, Sandsturm, Donnersturm, Gipfel, Nebel, Fulgurit, Canyon, Mumien, Erz, Irrlicht, Obsidian.
@@ -18,7 +24,7 @@ In der Brutstätte lassen sich zwei Drachen ab Level 10 mit verschiedenen Elemen
 - 2 neue Erfolge (39 insgesamt): Züchter, Meisterzüchter (10 verschiedene Mischdrachen).
 
 ## Version 1.4.0 – Paket 24: Nest ausbauen
-Am Nest gibt es „Nest ausbauen“ (der Platz um das Nest ist dafür größer und eben). Vier Bauten, bezahlt mit Gold, Schuppen und Urschuppen:
+Am Nest gibt es „Nest ausbauen“ (der Platz um das Nest ist dafür größer und eben). Vier Bauten (ab 1.6.0 fünf mit der Schmiede), bezahlt mit Gold, Schuppen und Urschuppen:
 - **Heilbecken** (250 Gold, 8 Schuppen): Hineinsteigen heilt sofort alle Drachen; im Stall erholen sie sich doppelt so schnell.
 - **Trainingsplatz** (400 Gold, 15 Schuppen): Die Drachen im Stall bekommen ein Drittel der Erfahrung aus jedem Sieg. Übungskämpfe gegen einen Golem mit zufälligem Element (weniger Erfahrung, kein Gold, Verlieren kostet nichts).
 - **Trophäenhalle** (600 Gold, 20 Schuppen, 1 Urschuppe): Säulenhalle mit acht Sockeln – leuchtender Kristall für jeden besiegten Boss, goldene Krone für jeden erwachten. Übersicht über Siege, Erfolge und legendäre Drachen.

@@ -1,7 +1,7 @@
 // Drachenwelt – Drachenmodell, Effekte, Klang
 import * as THREE from 'three';
 import {TAU,clamp,lerp,sstep,env,bump,mulberry} from './util.js';
-import {EL,ELS,PAL,SPK_KEY,TIP_KEY} from './data.js';
+import {EL,ELS,PAL,SPK_KEY,TIP_KEY,ITEMS} from './data.js';
 export const V3=THREE.Vector3,V=(x,y,z)=>new V3(x,y,z),Y=V(0,1,0),Z=V(0,0,1),C=h=>new THREE.Color(h);
 const _t=new V3();
 
@@ -60,7 +60,7 @@ export class Dragon{
   this.eyeMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.25,emissive:this.cG,emissiveIntensity:P.glow*.8});
   this.wingMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide,roughness:.8});
   this.root=new THREE.Group();this.body=new THREE.Group();this.root.add(this.body);this.S=P.sc*(o.scale||1);this.root.scale.setScalar(this.S);
-  this.torso();this.neckHead();this.tail();this.legs();this.wingsInit();this.aura();
+  this.torso();if(o.eq)this.gear(o.eq);this.neckHead();this.tail();this.legs();this.wingsInit();this.aura();
   const Q=this.PLN;this.len=(1.6*Q.tz+1.08*P.nk*E.nk*Q.nkv*(1+.12*(L.nk||0))+.5*P.hd+2.2*E.tl*Q.tlv)*this.S;this.h=1.8*this.S*(.55+.45*Math.max(Q.lf,Q.lb));
   this.t=this.rng()*9;this.mode='idle';this.fw=0;this.spd=0;this.ph=0;this.fph=0;this.pitch=0;this.bank=0;this.flapRate=0;this.acts=[];this.fainted=0;
   this.root.traverse(m=>{if(m.isMesh)m.castShadow=true});this.update(0)}
@@ -73,7 +73,7 @@ export class Dragon{
   else if(t==='feather')mb.fin(p,up,back,s*.7,s*1.9,this.cU);else if(t==='plate')mb.fin(p,up,back,s*.75,s*1.3,this.cH);else mb.bipyr(p,up,s*.85,s*.38,this.cH,5)}
  torso(){const P=this.P,B=this.B,mb=new MB(this.rng);
   const T=this.PLN.tz,zs=[-.82,-.6,-.35,-.1,.15,.4,.62,.8].map(z=>z*T),rx=[.24,.33,.4,.44,.45,.44,.38,.27].map(r=>r*B),ry=[.25,.32,.38,.42,.44,.43,.38,.3].map(r=>r*(.85+.15*B)),ys=[-.02,0,.01,.02,.03,.05,.08,.13];
-  mb.loft(zs.map((z,i)=>V(0,ys[i],z)),rx,ry,(u,a)=>this.skin(u,a),{rad:9});
+  this.TP={zs,rx,ry,ys};mb.loft(zs.map((z,i)=>V(0,ys[i],z)),rx,ry,(u,a)=>this.skin(u,a),{rad:9});
   const sh=this.PLN.shell;for(let i=1;i<7;i++){this.spike(mb,V(0,ys[i]+ry[i]-.03,zs[i]),Y,(.2*P.spk+.03)*(sh?1.9:1));if(sh)for(const s of[1,-1])this.spike(mb,V(s*rx[i]*.72,ys[i]+ry[i]*.62,zs[i]),V(s*.7,.75,0).normalize(),(.2*P.spk+.06)*1.1)}
   if(P.scar){const sc=this.cU.clone().lerp(C('#efe2cf'),.55);mb.box(V(rx[4]*.97,.1,.12),.03,.035,.32,sc,.6,0,0);if(P.scar>1)mb.box(V(-rx[3]*.97,.05,-.14),.03,.03,.28,sc,-.7,0,0)}
   this.body.add(new THREE.Mesh(mb.geo(),this.mat))}
@@ -233,8 +233,18 @@ export class Dragon{
   const sp=Math.max(fw,spread),fl=fw*(.72*Math.sin(this.fph)+.12)+(1-fw)*spread*.35;for(const w of this.wg)this.wingBuild(w,sp,fl);
   this.eyeMat.emissiveIntensity=(P.glow*(.75+.25*Math.sin(t*2.6))+bright*1.5)*(1-sleep);this.updTip(t,dt,Math.max(bright,claw,open*.6,roar*.5,rear),fw,walk,sleep);this.updAura(dt)}
  chest(){return this.body.localToWorld(V(0,.15,.35))}
+ // Paket 26: sichtbare Ausrüstung auf dem Rumpf
+ gear(eq){const{zs,rx,ry,ys}=this.TP,mb=new MB(this.rng),gm=new MB(this.rng),T=this.PLN.tz,s=ITEMS[eq.s],r=ITEMS[eq.r],a=ITEMS[eq.a];
+  if(s){const lc=C(['','#7a4a26','#8a2a20','#2a2230'][s.t]),tr=C(['','#c9a86a','#e8c15a','#c07bff'][s.t]),i=3,y=ys[i]+ry[i];
+   const cl=C(['','#3f6a8a','#b8321f','#4a2a6a'][s.t]);mb.ell(V(0,y+.03,zs[i]),rx[i]*.72,.08,.28*T,lc,3,8);mb.box(V(0,y+.13,zs[i]-.24*T),rx[i]*1,.2,.06,lc);mb.box(V(0,y+.1,zs[i]+.24*T),rx[i]*.6,.12,.06,tr);for(const sx of[1,-1])mb.box(V(sx*rx[i]*.93,y-.2,zs[i]),.03,.34,.42*T,cl,0,0,sx*.25);
+   mb.ell(V(0,ys[i],zs[i]),rx[i]*1.05,ry[i]*1.05,.035,lc,3,10);for(const sx of[1,-1])mb.box(V(sx*rx[i]*.95,y-.12,zs[i]+.05),.04,.16,.1,tr);if(s.t===3)gm.ell(V(0,y+.1,zs[i]+.2*T+.03),.04,.04,.03,C('#c07bff'),3,5)}
+  if(r){const mc=C(['','#7a8a6a','#a9b0b8','#3a3440'][r.t]),ed=C(['','#5a6a4a','#e0e4ea','#c07bff'][r.t]);
+   for(const i of[5,6])for(const sx of[1,-1])mb.ell(V(sx*rx[i]*.9,ys[i]+ry[i]*.35,zs[i]),.07,ry[i]*.65,.2*T,i===5?mc:ed,3,6);
+   mb.ell(V(0,ys[5]-ry[5]*.72,zs[5]),rx[5]*.6,.06,.2*T,mc,3,8);mb.ell(V(0,ys[4]-ry[4]*.75,zs[4]),rx[4]*.55,.05,.17*T,mc,3,8);if(r.t===3)for(const sx of[1,-1])gm.box(V(sx*rx[5]*.9,ys[5]+ry[5]*.35,zs[5]),.02,.02,.26*T,C('#c07bff'))}
+  if(a){const z=zs[7]+.04,y=ys[7]-ry[7]*.55;mb.ell(V(0,ys[7]-.02,zs[7]),rx[7]*1.08,ry[7]*1.1,.025,C(a.t===3?'#2a2230':'#c9a24a'),3,10);gm.bipyr(V(0,y,z+.03),V(0,0,1),.24,.11,C(a.gem),5)}
+  if(mb.p.length)this.body.add(new THREE.Mesh(mb.geo(),this.mat));if(gm.p.length){this.gearM=new THREE.MeshBasicMaterial({vertexColors:true});this.body.add(new THREE.Mesh(gm.geo(),this.gearM))}}
  mouthPos(){this.root.updateMatrixWorld(true);return this.mouth.getWorldPosition(new V3())}
- dispose(){this.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});this.mat.dispose();this.eyeMat.dispose();this.wingMat.dispose();if(this.tipM)this.tipM.dispose();if(this.tipC)this.tipC.dispose();if(this.au)this.au.pts.material.dispose();this.root.removeFromParent()}}
+ dispose(){this.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});this.mat.dispose();this.eyeMat.dispose();this.wingMat.dispose();if(this.tipM)this.tipM.dispose();if(this.gearM)this.gearM.dispose();if(this.tipC)this.tipC.dispose();if(this.au)this.au.pts.material.dispose();this.root.removeFromParent()}}
 
 /* ---------- Effekte ---------- */
 const ELFX={feuer:{c:['#ff8a1c','#ffd24a','#ff3d0f'],add:1,g:1.5},wasser:{c:['#5fd3ff','#c9f5ff','#2a8fd6'],add:0,g:-6},eis:{c:['#dff8ff','#9fe6ff','#ffffff'],add:1,g:-2},sturm:{c:['#e6e9ff','#b8b2ff','#ffffff'],add:1,g:0},sand:{c:['#e2c27e','#c99a55','#f2dca8'],add:0,g:-3},blitz:{c:['#fff7a0','#9fe7ff','#ffffff'],add:1,g:0},stein:{c:['#8b8076','#a89a86','#5d544c'],add:0,g:-9},schatten:{c:['#8a4dff','#3a1d5c','#c79bff'],add:0,g:.6},neutral:{c:['#ffffff','#ffe9c7','#ffd0a0'],add:1,g:-2},heal:{c:['#8ff07a','#d6ffc9','#4fd36a'],add:1,g:1.5},gold:{c:['#ffd84a','#fff2a8','#e8a91c'],add:1,g:-3}};
