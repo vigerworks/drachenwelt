@@ -9,6 +9,12 @@ Auf dem Handy (Android) oder unter ChromeOS im Chrome-Menü „App installieren�
 - **PC:** W A S D laufen · Umschalt rennen · Leertaste abheben und landen · R/F hoch und runter · E sprechen oder handeln · T Drachen wechseln · M Weltkarte · Esc Menü · Maus ziehen dreht die Kamera · im Kampf die Tasten 1 bis 4, 5 für eine Drachenfrucht, 6 zum Wechseln
 - **Handy:** Joystick links, Knöpfe rechts, Wischen dreht die Kamera, der orange Knopf unten zum Sprechen und Handeln
 
+## Version 1.2.1 – Paket 22: Stabilität auf dem Handy
+- **Speicherleck behoben:** Truhen, Heilquellen, Schlafplätze und der Händler bauten bei jedem Nachladen neue 3D-Formen, ohne die alten freizugeben. Sie teilen sich jetzt ihre Formen (`cached()` in `game.js`). Ein Dauertest (120 Reisen, 12 Kämpfe) zeigt keinen wachsenden Grafikspeicher mehr.
+- **Neue Grafikstufe „Handy“:** Standard auf Touch-Geräten. 3 × 3 Abschnitte statt 21, mittlere Sichtweite, weniger Bodendetails. Stufen jetzt: Niedrig, Handy, Mittel, Hoch (alte Einstellung wird umgerechnet).
+- **3D-Abbruch abgefangen:** Beendet der Browser die 3D-Grafik, speichert das Spiel sofort, zeigt einen Hinweis mit „Neu starten“ und nimmt beim nächsten Start eine sparsamere Stufe. Kommt die Grafik von selbst zurück, läuft das Spiel weiter.
+- **Speichern beim Verlassen:** zusätzlich beim Wechsel in eine andere App und beim Schließen.
+
 ## Version 1.2.0 – Pakete 19 bis 21: Landschaft und Kollision
 - **Neue Bäume (19):** Eichen (auch herbstlich), Birken, Tannen, verschneite Tannen, windschiefe Kiefern, Palmen mit Kokosnüssen, knorrige Schattenbäume mit Ranken, kahle und verkohlte Bäume mit Glut, Akazien, drei Kaktusarten, Beerensträucher, Felsen mit Moos. Jede Art hat mehrere Varianten, jeder Baum einen leicht eigenen Farbton. Kronen und Gräser wiegen sich im Wind, bei Sturm stärker. Alle Formen stehen in `js/nature.js`.
 - **Wälder und Boden (20):** Bäume wachsen in Gruppen (Wälder und Lichtungen). Gräser, Blumen, Farne, Steinchen, Eissplitter, Glutsteine, leuchtende Pilze und Schilf am Ufer je nach Gebiet; umgestürzte Baumstämme. Bodendetails werden nur in der Nähe gezeichnet, auf „Niedrig“ deutlich weniger.

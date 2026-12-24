@@ -95,7 +95,7 @@ input[type=range]{min-height:30px;padding:0;accent-color:var(--acc)}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(242,234,216,.85)}
 .tbtn{position:absolute;right:18px;bottom:24px;display:grid;gap:8px;width:120px}.tbtn button{min-height:52px;background:var(--pan)}.tbtn .pri{background:var(--acc)}
 #labels div{position:absolute;transform:translate(-50%,-100%);font-size:14px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(9,22,19,.72);white-space:nowrap;pointer-events:none}
-#fade{position:fixed;inset:0;background:#05090a;opacity:0;pointer-events:none;transition:opacity .6s;z-index:40}#fade.on{opacity:1}
+#fade{position:fixed;inset:0;background:#05090a;opacity:0;pointer-events:none;transition:opacity .6s;z-index:40}#fade.on{opacity:1}#glost{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(10,14,16,.92);color:#fff;text-align:center;padding:24px}#glost.on{display:flex}#glost div{max-width:360px}#glost p{opacity:.85;margin:10px 0 18px}
 #labels div.me{background:rgba(60,110,40,.9)}
 #labels div.al{background:rgba(140,20,20,.85)}#labels div.sh{background:rgba(170,130,20,.9)}#labels div.bo{background:rgba(80,20,110,.9);font-size:15px}
 /* Kampf */
@@ -117,7 +117,7 @@ input[type=range]{min-height:30px;padding:0;accent-color:var(--acc)}
 #dB,#rB{display:grid;gap:8px}
 .ways{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--mut)}.ways b{color:var(--ink)}
 .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.menu .pri{grid-column:1/-1}
-.seg{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:center;grid-column:1/-1}
+.seg{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:6px;align-items:center;grid-column:1/-1}
 .seg span{color:var(--mut);padding-right:6px}.seg button{min-height:42px;padding:4px 6px;font-size:15px}.seg button.sel{background:rgba(255,255,255,.24);border-color:#fff}
 #pan .dlg{width:min(820px,calc(100% - 16px));height:min(88vh,calc(100% - 16px));grid-template-rows:auto 1fr;padding:16px}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:10px}.phead h2{margin:0}
@@ -216,13 +216,14 @@ input[type=range]{min-height:30px;padding:0;accent-color:var(--acc)}
 
 <div id="menu" class="scr ov"><div class="dlg panel"><h2>Menü</h2><div class="menu">
  <button id="mGo" class="pri">Weiterspielen</button><button id="mStall">Drachen-Stall</button><button id="mSkill">Fähigkeiten</button><button id="mQuest">Questbuch</button><button id="mMap">Weltkarte</button><button id="mMore">Herausforderungen</button><button id="mBook">Drachenbuch</button><button id="mAch">Erfolge</button><button id="mEdit">Drachen-Editor</button><button id="mGal">Drachen-Galerie</button><button id="mTyp">Typen und Wetter</button><button id="mSnd">Ton: an</button>
- <div class="seg" id="mQ"><span>Grafik</span><button data-q="0">Niedrig</button><button data-q="1">Mittel</button><button data-q="2">Hoch</button></div>
+ <div class="seg" id="mQ"><span>Grafik</span><button data-q="0">Niedrig</button><button data-q="1">Handy</button><button data-q="2">Mittel</button><button data-q="3">Hoch</button></div>
  <button id="mTitle">Speichern und zum Titel</button></div></div></div>
 <div id="pan" class="scr ov"><div class="dlg panel"><div class="phead"><h2 id="pT"></h2><button id="pX">Schließen</button></div><div id="pB"></div></div></div>
 <div id="res" class="scr ov"><div class="dlg panel" style="text-align:center"><h2 id="rT"></h2><div id="rX"></div><div id="rB"></div></div></div>
 <div id="dlg" class="scr ov"><div class="dlg panel"><h2 id="dT"></h2><div id="dX"></div><div id="dB"></div></div></div>
 <div id="types" class="scr ov"><div class="dlg panel wide"><h2>Typen und Wetter</h2><p class="note">Zeile greift an, Spalte wird getroffen. Jedes Element ist gegen zwei andere stark und gegen zwei schwach.</p><div class="scroll" id="tTab"></div><div id="tList"></div><button id="tOk" class="pri">Schließen</button></div></div>
-<div id="fade"></div><div id="toast"></div><div id="nums"></div>
+<div id="fade"></div>
+<div id="glost"><div><b>Die 3D-Grafik wurde vom Browser beendet.</b><p>Dein Spielstand ist gespeichert. Beim Neustart nutzt das Spiel eine sparsamere Grafikstufe.</p><button class="pri" onclick="location.reload()">Neu starten</button></div></div><div id="toast"></div><div id="nums"></div>
 
 <script src="vendor/qrcode.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
