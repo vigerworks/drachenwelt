@@ -55,7 +55,7 @@ export class Dragon{
   this.spT=L.sp?SPK_KEY[L.sp]:E.sp;this.tipT=L.tip?TIP_KEY[L.tip]:E.tip;
   this.B=P.bk*E.bulk*(1+.1*(L.bulk||0));
   const pl=PLAN[el],vr=o.vary===false?()=>.5:mulberry(seed*31+7);this.PLN={...pl,tz:pl.tz*(.92+.16*vr()),lf:pl.lf*(.9+.2*vr()),lb:pl.lb*(.9+.2*vr()),nkv:.88+.24*vr(),tlv:.88+.24*vr(),wsv:.9+.2*vr()};this.B*=pl.rb;this.hornV=1+Math.floor(vr()*3);
-  this.mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:this.shiny?.35:.68,metalness:this.shiny?.35:.04});
+  this.leg=!!o.leg;this.mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:this.shiny?.35:this.leg?.45:.68,metalness:this.shiny?.35:this.leg?.25:.04});if(this.leg){this.mat.emissive=this.cG.clone();this.mat.emissiveIntensity=.16}
   this.eyeMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.25,emissive:this.cG,emissiveIntensity:P.glow*.8});
   this.wingMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide,roughness:.8});
   this.root=new THREE.Group();this.body=new THREE.Group();this.root.add(this.body);this.S=P.sc*(o.scale||1);this.root.scale.setScalar(this.S);
@@ -192,7 +192,7 @@ export class Dragon{
   mb.tri(Wr,Bk,S,ci);
   const bn=(a,b,r)=>mb.loft([a,b],[r,r*.6],[r,r*.6],bone,{rad:3,open:1});bn(S,E,.05*this.W);bn(E,Wr,.04*this.W);F.forEach(f=>bn(Wr,f,.022*this.W));mb.cone(Wr,V(0,1,.3),.08*this.W,.02,this.cH,3);
   const g=w.m.geometry;if(!w.ok){g.setAttribute('position',new THREE.Float32BufferAttribute(mb.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(mb.c,3));g.computeVertexNormals();w.ok=1}else{g.attributes.position.array.set(mb.p);g.attributes.position.needsUpdate=true}}
- aura(){const n=Math.round(18*Math.max(this.P.aura,this.shiny?1:0));this.au=null;if(!n)return;const g=new THREE.BufferGeometry(),p=new Float32Array(n*3);g.setAttribute('position',new THREE.BufferAttribute(p,3));const add=this.shiny||!['schatten','sand','stein'].includes(this.el);
+ aura(){const n=Math.round(18*Math.max(this.P.aura,this.shiny?1:0,this.leg?1.5:0));this.au=null;if(!n)return;const g=new THREE.BufferGeometry(),p=new Float32Array(n*3);g.setAttribute('position',new THREE.BufferAttribute(p,3));const add=this.shiny||!['schatten','sand','stein'].includes(this.el);
   const m=new THREE.PointsMaterial({size:.16*this.P.sc,map:DOT,color:this.shiny?C('#fff6c0'):this.cG,transparent:true,opacity:.85,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending});const pts=new THREE.Points(g,m);pts.frustumCulled=false;this.body.add(pts);this.au={pts,p,n,life:new Float32Array(n).map(()=>Math.random()*1.2)}}
  updAura(dt){const a=this.au;if(!a)return;const el=this.shiny&&!this.P.aura?'blitz':this.el,v=el==='feuer'?.9:el==='eis'?-.35:el==='wasser'?.35:el==='schatten'?.3:el==='stein'?.15:.05;
   for(let i=0;i<a.n;i++){const k=i*3;a.life[i]+=dt*(el==='blitz'?2.2:.55);if(a.life[i]>1){a.life[i]=0;const th=Math.random()*TAU;a.p[k]=Math.cos(th)*(.35+Math.random()*.35);a.p[k+1]=(el==='eis'?.9:-.1)+Math.random()*.5;a.p[k+2]=(Math.random()-.5)*1.8}

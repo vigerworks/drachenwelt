@@ -62,8 +62,8 @@ export const BAL={lvlMix:0,lvlF:.045,healCore:.4,burnCore:.6,heal:.29,armor:.09,
 export function mods(dr){const m={atk:1,def:1,hp:1,spd:0,en0:40,regen:15,crit:.05,critM:1.5,pw:[0,0,0,0],cs:[0,0,0,0],cdm:[0,0,0,0],core:1,thorns:0,life:0};
  const sk=dr.sk||[0,0,0];for(let p=0;p<3;p++)for(let t=0;t<sk[p];t++)TREE[p][t].f(m);
  const d=lookDelta(dr.look);m.hp*=1+d.hp/100;m.spd+=d.spd;m.def*=1+d.def/100;m.atk*=1+d.atk/100;return m}
-export function fighter(dr,o={}){const [hp,a,df,sp]=EL[dr.el].stats,k=1+.09*(dr.lvl-1),m=mods(dr);let mx=Math.round(hp*k*m.hp*(o.hpMul||1));
- const f={name:dr.name,el:dr.el,lvl:dr.lvl,maxHp:mx,hp:(dr.hp==null||o.full)?mx:clamp(Math.round(dr.hp),1,mx),atk:a*k*m.atk*(o.atkMul||1),def:df*k*m.def,spd:sp+m.spd,en:m.en0,cd:[0,0,0,0],st:{},m,boss:!!o.boss};
+export function fighter(dr,o={}){const [hp,a,df,sp]=EL[dr.el].stats,k=1+.09*(dr.lvl-1),m=mods(dr),lg=dr.leg?1.08:1;let mx=Math.round(hp*k*m.hp*(o.hpMul||1)*(dr.leg?1.1:1));
+ const f={name:dr.name,el:dr.el,lvl:dr.lvl,maxHp:mx,hp:(dr.hp==null||o.full)?mx:clamp(Math.round(dr.hp),1,mx),atk:a*k*m.atk*(o.atkMul||1)*lg,def:df*k*m.def*lg,spd:sp+m.spd,en:m.en0,cd:[0,0,0,0],st:{},m,boss:!!o.boss};
  if(CTX.rule==='energie')f.en=100;if(CTX.rule==='glas'){f.atk*=1.5;f.maxHp=Math.round(f.maxHp*.6);f.hp=Math.min(f.hp,f.maxHp)}
  return f}
 export const mv=(f,i)=>{const b=MOVES[f.el][i],m=f.m;return{...b,pow:b.pow?b.pow+m.pw[i]:0,cost:Math.max(0,b.cost+m.cs[i]),cd:b.cd?Math.max(b.self?3:1,b.cd+m.cdm[i]):0}};
@@ -176,6 +176,10 @@ export const BOSS=[
  {el:'sturm',n:'Himmelsbrecher',cell:[1,-1],off:[-40,50],lvl:20},
  {el:'stein',n:'Bergherz',cell:[-1,1],off:[50,-45],lvl:23},
  {el:'schatten',n:'Nachtschlund',cell:[-1,-1],off:[-55,-50],lvl:26}];
+// Paket 23: Erwachte Urdrachen – zweite Gestalt bei halben Lebenspunkten, legendäre Jungdrachen aus Boss-Eiern
+export const WAKE={wasser:'eis',sand:'stein',feuer:'blitz',eis:'sturm',blitz:'feuer',sturm:'schatten',stein:'sand',schatten:'feuer'};
+export const LEGN={wasser:'Tiefenkind',sand:'Dünenprinz',feuer:'Aschenerbe',eis:'Frostfunke',blitz:'Donnerkind',sturm:'Himmelssohn',stein:'Bergkern',schatten:'Nachtsplitter'};
+export const WAKE_HP=2.6,WAKE_ATK=1.25;
 export const OBST={eiswand:{n:'Eiswand',els:['feuer','stein']},dornen:{n:'Dornenhecke',els:['feuer','schatten']},fels:{n:'Felsblock',els:['stein','blitz']},lava:{n:'Lavafeld',els:['eis','wasser']},sandberg:{n:'Sandverwehung',els:['sturm','sand']},wirbel:{n:'Wirbelbarriere',els:['sturm','blitz']},kristall:{n:'Dunkelkristall',els:['blitz','feuer']},riff:{n:'Korallenriff',els:['wasser','eis']}};
 export const BIOME_OBST=[['dornen','fels'],['lava','fels'],['eiswand'],['sandberg'],['riff'],['wirbel','eiswand'],['wirbel','fels'],['fels'],['kristall','dornen']];
 export const DAILY_RULES=[{id:'energie',n:'Volle Kraft',d:'Beide Drachen starten mit 100 Energie.'},{id:'glas',n:'Glaskanonen',d:'Alle treffen 50 % härter, haben aber 40 % weniger Lebenspunkte.'},{id:'keinKlaue',n:'Nur Elemente',d:'Klauenhieb ist gesperrt, solange eine Elementkraft bereit ist.'},{id:'nacht',n:'Mondfinsternis',d:'Der Kampf findet bei Nacht statt.'},{id:'gewitter',n:'Unwetter',d:'Es tobt ein Gewitter.'},{id:'regen',n:'Wolkenbruch',d:'Strömender Regen.'},{id:'sandsturm',n:'Sandsturm',d:'Ein Sandsturm nimmt die Sicht.'}];
@@ -185,7 +189,7 @@ export const ACH=[
  {id:'sieg1',n:'Erster Sieg',d:'Gewinne deinen ersten Kampf.'},{id:'sieg10',n:'Kampferprobt',d:'Gewinne 10 Kämpfe.'},{id:'sieg50',n:'Drachenbändiger',d:'Gewinne 50 Kämpfe.'},{id:'sieg150',n:'Legende',d:'Gewinne 150 Kämpfe.'},
  {id:'stufe3',n:'Erwachsen',d:'Ein Drache erreicht die Stufe „Drache“.'},{id:'stufe5',n:'Urgewalt',d:'Ein Drache erreicht die Stufe „Urdrache“.'},
  {id:'zahm1',n:'Neuer Freund',d:'Zähme deinen ersten wilden Drachen.'},{id:'zahm8',n:'Alle Elemente',d:'Habe Drachen aller acht Elemente im Stall.'},
- {id:'alpha',n:'Alphatier',d:'Besiege einen Alpha-Drachen.'},{id:'boss1',n:'Hortstürmer',d:'Besiege einen Bossdrachen.'},{id:'boss8',n:'Herr der Horte',d:'Besiege alle acht Bossdrachen.'},
+ {id:'alpha',n:'Alphatier',d:'Besiege einen Alpha-Drachen.'},{id:'boss1',n:'Hortstürmer',d:'Besiege einen Bossdrachen.'},{id:'boss8',n:'Herr der Horte',d:'Besiege alle acht Bossdrachen.'},{id:'erwacht1',n:'Urzeitjäger',d:'Besiege einen erwachten Urdrachen.'},{id:'erwacht8',n:'Bezwinger der Urzeit',d:'Besiege alle acht erwachten Urdrachen.'},{id:'legende',n:'Legendärer Hüter',d:'Brüte einen legendären Drachen aus einem Boss-Ei aus.'},
  {id:'quest1',n:'Helfer in der Not',d:'Schließe eine Dorfquest ab.'},{id:'quest6',n:'Held der Dörfer',d:'Schließe alle sechs Dorfquests ab.'},{id:'wege3',n:'Viele Wege',d:'Löse Quests auf allen drei Wegen: Kampf, Kraft und Gespräch.'},
  {id:'hind5',n:'Wegbereiter',d:'Räume fünf Hindernisse mit Elementkraft aus dem Weg.'},{id:'biome',n:'Weltenbummler',d:'Besuche alle neun Gebiete.'},
  {id:'nacht',n:'Nachtschwärmer',d:'Gewinne einen Kampf bei Nacht.'},{id:'wetter',n:'Wetterfest',d:'Gewinne einen Kampf bei Gewitter, Schnee oder Sandsturm.'},
